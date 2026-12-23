@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>无人车间巡检自组网安全与降级控制原型演示台</title>
+<style>
+  :root {
+    --bg: #FFFFFF;
+    --surface: #F8FAFC;
+    --border: #CBD5E1;
+    --border-strong: #111827;
+    --text: #111827;
+    --muted: #475569;
+    --ok: #15803D;
+    --ok-bg: #F0FDF4;
+    --warn: #B45309;
+    --warn-bg: #FFFBEB;
+    --bad: #B91C1C;
+    --bad-bg: #FEF2F2;
+    --accent: #1E3A5F;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  header {
+    border-bottom: 2px solid var(--border-strong);
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: var(--bg);
+  }
+  .title-block h1 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+  }
+  .title-block p {
+    margin: 2px 0 0;
+    font-size: 11.5px;
+    color: var(--muted);
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+  }
+  .tabs {
+    display: flex;
+    gap: 6px;
+  }
+  .tab-btn {
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--text);
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: 2px;
+  }
+  .tab-btn.active {
+    background: var(--border-strong);
+    color: #FFFFFF;
+  }
+  main {
+    padding: 14px 18px 24px;
+    max-width: 1440px;
+    margin: 0 auto;
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Status Strip */
+  .status-strip {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr 1.1fr 0.9fr 1.2fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .stat-card {
+    border: 1px solid var(--border);
+    padding: 8px 11px;
+    background: var(--bg);
+  }
+  .stat-label {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+  .stat-value {
+    font-size: 16px;
+    font-weight: 700;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    border: 1px solid currentColor;
+    border-radius: 2px;
+  }
+  .badge.NORMAL { color: var(--ok); background: var(--ok-bg); }
+  .badge.ALERT { color: var(--warn); background: var(--warn-bg); }
+  .badge.ISOLATED_RETURN { color: var(--bad); background: var(--bad-bg); }
+  .progress-track {
+    height: 7px;
+    width: 100%;
+    border: 1px solid var(--border);
+    margin-top: 5px;
+    background: var(--bg);
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--ok);
+    transition: width 0.08s linear;
+  }
+  .phase-bar {
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    padding: 6px 12px;
+    margin-bottom: 12px;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .phase-bar span.note {
+    font-weight: 400;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  /* Two-column layout */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 12px;
+    align-items: start;
+  }
+  .panel {
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+  .panel h2 {
+    margin: 0 0 8px;
+    font-size: 13.5px;
+    font-weight: 700;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .panel h2 small {
+    font-weight: 400;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  canvas {
+    width: 100%;
+    display: block;
+    border: 1px solid var(--border);
+    background: #FFFFFF;
+  }
+  .btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  button.act-btn {
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--text);
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: 2px;
+  }
+  button.act-btn:hover { background: var(--surface); }
+  button.act-btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #FFFFFF;
+  }
+  button.act-btn.danger {
+    border-color: var(--bad);
+    color: var(--bad);
+  }
+  button.act-btn.warn {
+    border-color: var(--warn);
+    color: var(--warn);
+  }
+  .table-scroll {
+    max-height: 225px;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.5px;
+  }
+  thead th {
+    position: sticky;
+    top: 0;
+    background: var(--surface);
+    text-align: left;
+    padding: 5px 6px;
+    border-bottom: 1px solid var(--border-strong);
+    font-weight: 700;
+  }
+  tbody td {
+    padding: 4px 6px;
+    border-bottom: 1px solid #E2E8F0;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    vertical-align: top;
+  }
+  tr.row-bad td { color: var(--bad); }
+  tr.row-ok td { color: var(--ok); }
+  tr.row-warn td { color: var(--warn); }
+  .log-box {
+    max-height: 155px;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    padding: 6px 8px;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 11px;
+    background: var(--surface);
+  }
+  .log-line { margin-bottom: 3px; }
+  .log-line.REJECT { color: var(--bad); }
+  .log-line.STATE { color: var(--accent); font-weight: 700; }
+  .log-line.WARN { color: var(--warn); }
+  .log-line.OK { color: var(--ok); }
+  .notice-box {
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    padding: 10px 12px;
+    font-size: 12px;
+    margin-bottom: 10px;
+  }
+  .notice-box code {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    padding: 1px 4px;
+  }
+  @media (max-width: 1020px) {
+    .status-strip { grid-template-columns: repeat(2, 1fr); }
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="title-block">
+    <h1>无人车间巡检自组网安全与降级控制原型演示台</h1>
+    <p id="hdrEndpoint">MAVLink v2 13 B 原生签名网桥：启动中... · 本地闭环运动学模型（非 PX4 SITL 实飞）</p>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('ctrl', this)">控制链路与三级降级（用例 3/4/5 · 实时 UDP）</button>
+    <button class="tab-btn" onclick="switchTab('net', this)">自组网双路径拓扑与 OMNeT++ 实测（用例 1/2）</button>
+  </div>
+</header>
+
+<main>
+  <!-- TAB 1: LIVE CONTROL BRIDGE + STATE MACHINE -->
+  <section id="tab-ctrl" class="tab-panel active">
+    <div class="status-strip">
+      <div class="stat-card">
+        <div class="stat-label">状态机当前状态 / 锁存</div>
+        <div><span id="stateBadge" class="badge NORMAL">NORMAL</span> <span id="latchTag" style="font-size:11.5px;color:#475569;margin-left:4px;">未锁存</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">水平速度 / 限速上限</div>
+        <div class="stat-value"><span id="curSpeed">0.00</span> / <span id="limSpeed">3.00</span> m/s</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">1 Hz 签名确认帧超时计时</div>
+        <div class="stat-value"><span id="hbAge">0.00</span> / 5.00 s</div>
+        <div class="progress-track"><div id="hbBar" class="progress-fill"></div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">5 s 窗拒收 / 累计拒收</div>
+        <div class="stat-value"><span id="winRejects">0</span> / 3 &nbsp;<small style="font-size:12px;color:#475569;">(总 <span id="totRejects">0</span>)</small></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">局部位置 NED (m) · 武装/落地</div>
+        <div class="stat-value" style="font-size:14px;" id="posText">(0.0, 0.0, -2.5)</div>
+        <div style="font-size:11px;color:#475569;" id="armText">已武装 · 空中巡航</div>
+      </div>
+    </div>
+
+    <div class="phase-bar">
+      <div id="phaseText">就绪（等待手动操作或点击一键用例）</div>
+      <span class="note">注：控制帧全部经真实本地 UDP 套接字逐字节校验；飞行对象为一阶运动学模型，用于原型机制验证</span>
+    </div>
+
+    <div class="grid-2">
+      <!-- Left: Corridor Map + Curves -->
+      <div>
+        <div class="panel">
+          <h2>车间走廊俯视轨迹图 <small>入口安全区 (0, 0) · 禁降 AGV 区 X∈[10, 50] m · 行车边界 |Y|≥3 m</small></h2>
+          <canvas id="corridorCanvas" width="760" height="250"></canvas>
+        </div>
+        <div class="panel">
+          <h2>实时水平速度与飞行高度曲线 <small>实线：实际速度/高度 · 虚线：状态机限速 (3.0 / 1.5 m/s)</small></h2>
+          <canvas id="chartCanvas" width="760" height="230"></canvas>
+        </div>
+      </div>
+
+      <!-- Right: Controls + Packet Inspector + Log -->
+      <div>
+        <div class="panel">
+          <h2>一键演示剧本（5 分钟答辩接力） <small>每条约 15～25 s 自动跑完</small></h2>
+          <div class="btn-group">
+            <button class="act-btn primary" onclick="sendAct({action:'demo_case_3'})">一键用例 3：伪造与重放拦截</button>
+            <button class="act-btn primary" onclick="sendAct({action:'demo_case_4'})">一键用例 4：警戒限速与恢复</button>
+            <button class="act-btn primary" onclick="sendAct({action:'demo_case_5'})">一键用例 5：断联 5s 锁存折返</button>
+          </div>
+          <div style="border-top:1px solid #E2E8F0;margin:8px 0 6px;"></div>
+          <div class="stat-label" style="margin-bottom:5px;">手动注入真实 UDP 报文 / 故障动作</div>
+          <div class="btn-group">
+            <button class="act-btn" onclick="sendAct({action:'send_valid_waypoint',x:25,y:0,z:-2.5})">发合法航点 (25, 0)</button>
+            <button class="act-btn" onclick="sendAct({action:'send_valid_waypoint',x:45,y:0,z:-2.5})">发远航点 (45, 0)</button>
+            <button class="act-btn danger" onclick="sendAct({action:'inject_unsigned'})">注入未签名帧</button>
+            <button class="act-btn danger" onclick="sendAct({action:'inject_bad_signature'})">注入错签帧</button>
+            <button class="act-btn danger" onclick="sendAct({action:'inject_exact_replay'})">原样重放旧帧</button>
+            <button class="act-btn warn" onclick="sendAct({action:'inject_route_switch'})">模拟切路告警</button>
+            <button class="act-btn warn" id="hbToggleBtn" onclick="toggleHb()">切断 1 Hz 确认流</button>
+            <button class="act-btn" onclick="sendAct({action:'local_reset'})">着陆后本地复位</button>
+            <button class="act-btn" onclick="sendAct({action:'restart_flight'})">重置全新会话</button>
+            <a class="act-btn" style="text-decoration:none;display:inline-block;" href="/api/export_csv">导出 CSV 日志</a>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>实时 MAVLink v2 UDP 报文抓包视窗 <small>帧头 0xFD + 13 B 原生签名尾 · 最新在顶</small></h2>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr><th>#</th><th>t(s)</th><th>类型</th><th>字节</th><th>结果 / 摘要</th><th>十六进制前 18 B</th></tr>
+              </thead>
+              <tbody id="pktBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>状态切换与事件日志</h2>
+          <div class="log-box" id="evtBox"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: OMNET++ TOPOLOGY & REAL RESULTS -->
+  <section id="tab-net" class="tab-panel">
+    <div id="omnetNotice" class="notice-box">正在检查 OMNeT++ 实测结果目录...</div>
+    <div class="grid-2">
+      <div class="panel">
+        <h2>6+1 双走廊自组网拓扑（实测单跳射程 R = 786 m） <small>全部非邻接跨跳距离 ≥ 830 m</small></h2>
+        <canvas id="topoCanvas" width="700" height="420"></canvas>
+      </div>
+      <div>
+        <div class="panel">
+          <h2>合法链路与余量（FreeSpacePathLoss，-85 dBm）</h2>
+          <table>
+            <thead>
+              <tr><th>链路</th><th>类型</th><th>距离 (m)</th><th>接收功率 (dBm)</th><th>余量 (dB)</th></tr>
+            </thead>
+            <tbody id="edgeBody"></tbody>
+          </table>
+        </div>
+        <div class="panel">
+          <h2>OMNeT++ 6.2.0 / INET 4.5.4 实测结果汇总</h2>
+          <div id="omnetResWrap"></div>
+          <canvas id="omnetBarCanvas" width="520" height="220" style="margin-top:8px;display:none;"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+let lastState = null;
+let omnetLoaded = false;
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'net' && !omnetLoaded) {
+    loadOmnet();
+    omnetLoaded = true;
+  }
+}
+
+async function sendAct(payload) {
+  const res = await fetch('/api/action', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    alert(data.message || '操作失败');
+  }
+}
+
+function toggleHb() {
+  if (!lastState) return;
+  sendAct({ action: lastState.hb_enabled ? 'cut_heartbeat' : 'resume_heartbeat' });
+}
+
+function drawCorridor(s) {
+  const c = document.getElementById('corridorCanvas');
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, W, H);
+
+  const mapX = x => 44 + ((x + 4) / 60) * (W - 72);
+  const mapY = y => H / 2 + (y / 5.5) * (H / 2 - 22);
+
+  // Crane forbidden zones |Y| >= 3 m
+  ctx.fillStyle = '#F1F5F9';
+  ctx.fillRect(mapX(-4), 10, mapX(56) - mapX(-4), mapY(-3) - 10);
+  ctx.fillRect(mapX(-4), mapY(3), mapX(56) - mapX(-4), H - 10 - mapY(3));
+
+  // AGV forbidden-landing zone X in [10, 50]
+  ctx.fillStyle = '#FEF2F2';
+  ctx.fillRect(mapX(10), mapY(-2.8), mapX(50) - mapX(10), mapY(2.8) - mapY(-2.8));
+  ctx.strokeStyle = '#B91C1C';
+  ctx.setLineDash([5, 4]);
+  ctx.strokeRect(mapX(10), mapY(-2.8), mapX(50) - mapX(10), mapY(2.8) - mapY(-2.8));
+  ctx.setLineDash([]);
+
+  // Safe home zone around (0, 0)
+  ctx.fillStyle = '#F0FDF4';
+  ctx.fillRect(mapX(-2.5), mapY(-2.5), mapX(2.5) - mapX(-2.5), mapY(2.5) - mapY(-2.5));
+  ctx.strokeStyle = '#15803D';
+  ctx.strokeRect(mapX(-2.5), mapY(-2.5), mapX(2.5) - mapX(-2.5), mapY(2.5) - mapY(-2.5));
+
+  // Centerline Y = 0
+  ctx.strokeStyle = '#94A3B8';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath();
+  ctx.moveTo(mapX(-4), mapY(0));
+  ctx.lineTo(mapX(56), mapY(0));
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Labels
+  ctx.fillStyle = '#334155';
+  ctx.font = '11px -apple-system, sans-serif';
+  ctx.fillText('行车/机床禁飞区 (Y ≤ -3 m)', mapX(18), 26);
+  ctx.fillText('行车/机床禁飞区 (Y ≥ +3 m)', mapX(18), H - 16);
+  ctx.fillStyle = '#15803D';
+  ctx.fillText('入口安全区 (0,0)', mapX(-3.2), mapY(-3.3) + 12);
+  ctx.fillStyle = '#B91C1C';
+  ctx.fillText('AGV 通道（禁原地盲降，X ∈ [10, 50] m）', mapX(16), mapY(2.1));
+
+  // X ticks
+  ctx.fillStyle = '#475569';
+  for (let x = 0; x <= 50; x += 10) {
+    const px = mapX(x);
+    ctx.beginPath(); ctx.moveTo(px, H / 2 - 4); ctx.lineTo(px, H / 2 + 4); ctx.stroke();
+    ctx.fillText(x + ' m', px - 10, H / 2 + 16);
+  }
+
+  // Trail
+  if (s.telemetry && s.telemetry.length > 1) {
+    ctx.strokeStyle = '#1E3A5F';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    s.telemetry.forEach((pt, idx) => {
+      const px = mapX(pt.x), py = mapY(pt.y);
+      if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    });
+    ctx.stroke();
+  }
+
+  // Target marker
+  const tx = mapX(s.target_ned[0]), ty = mapY(s.target_ned[1]);
+  ctx.strokeStyle = '#111827';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(tx - 6, ty); ctx.lineTo(tx + 6, ty); ctx.moveTo(tx, ty - 6); ctx.lineTo(tx, ty + 6); ctx.stroke();
+
+  // UAV marker
+  const ux = mapX(s.pos_ned[0]), uy = mapY(s.pos_ned[1]);
+  ctx.fillStyle = s.state === 'ISOLATED_RETURN' ? '#B91C1C' : (s.state === 'ALERT' ? '#B45309' : '#15803D');
+  ctx.beginPath(); ctx.arc(ux, uy, 7, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#111827'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.fillStyle = '#111827';
+  ctx.font = 'bold 11px monospace';
+  ctx.fillText(`UAV (${s.pos_ned[0].toFixed(1)}m, h=${(-s.pos_ned[2]).toFixed(1)}m)`, Math.min(W - 165, Math.max(8, ux - 45)), uy - 12);
+}
+
+function drawCurves(s) {
+  const c = document.getElementById('chartCanvas');
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, W, H);
+
+  const pts = s.telemetry || [];
+  const midY = H / 2;
+  ctx.strokeStyle = '#CBD5E1';
+  ctx.beginPath(); ctx.moveTo(42, midY); ctx.lineTo(W - 12, midY); ctx.stroke();
+
+  if (pts.length < 2) return;
+  const tMin = pts[0].t_s, tMax = Math.max(tMin + 10, pts[pts.length - 1].t_s);
+  const mx = t => 44 + ((t - tMin) / (tMax - tMin)) * (W - 60);
+
+  // Top half: Speed (0..3.6 m/s)
+  const myV = v => 14 + (1 - Math.min(3.6, v) / 3.6) * (midY - 26);
+  ctx.fillStyle = '#475569'; ctx.font = '10.5px monospace';
+  ctx.fillText('速度(m/s)', 4, 14);
+  ctx.fillText('3.0', 14, myV(3.0) + 3);
+  ctx.fillText('1.5', 14, myV(1.5) + 3);
+
+  ctx.strokeStyle = '#64748B'; ctx.lineWidth = 1.2; ctx.setLineDash([4, 3]);
+  ctx.beginPath();
+  pts.forEach((p, i) => { const x = mx(p.t_s), y = myV(p.v_lim); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+  ctx.stroke(); ctx.setLineDash([]);
+
+  ctx.strokeStyle = '#111827'; ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  pts.forEach((p, i) => { const x = mx(p.t_s), y = myV(p.v); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+  ctx.stroke();
+
+  // Bottom half: Altitude (0..3.2 m)
+  const myA = a => midY + 14 + (1 - Math.min(3.2, Math.max(0, a)) / 3.2) * (midY - 30);
+  ctx.fillStyle = '#475569';
+  ctx.fillText('高度(m)', 4, midY + 14);
+  ctx.fillText('2.5', 14, myA(2.5) + 3);
+  ctx.fillText('0.0', 14, myA(0.0) + 3);
+
+  ctx.strokeStyle = '#1E3A5F'; ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  pts.forEach((p, i) => { const x = mx(p.t_s), y = myA(-p.z); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+  ctx.stroke();
+}
+
+function renderState(s) {
+  lastState = s;
+  document.getElementById('hdrEndpoint').textContent =
+    `MAVLink v2 13 B 原生签名网桥：${s.udp_endpoint} · 本地闭环运动学模型（非 PX4 SITL 实飞）`;
+
+  const badge = document.getElementById('stateBadge');
+  badge.textContent = s.state;
+  badge.className = 'badge ' + s.state;
+  document.getElementById('latchTag').textContent = s.latched ? '已锁存（需着陆上锁后本地复位）' : '未锁存';
+  document.getElementById('curSpeed').textContent = s.horiz_speed_mps.toFixed(2);
+  document.getElementById('limSpeed').textContent = s.speed_limit_mps.toFixed(2);
+  document.getElementById('hbAge').textContent = s.hb_age_s.toFixed(2);
+  const pct = Math.min(100, (s.hb_age_s / s.return_timeout_s) * 100);
+  const hbBar = document.getElementById('hbBar');
+  hbBar.style.width = pct + '%';
+  hbBar.style.background = pct >= 80 ? '#B91C1C' : (pct >= 50 ? '#B45309' : '#15803D');
+  document.getElementById('winRejects').textContent = s.active_rejects;
+  document.getElementById('totRejects').textContent = s.total_rejects;
+  document.getElementById('posText').textContent =
+    `(${s.pos_ned[0].toFixed(1)}, ${s.pos_ned[1].toFixed(1)}, ${s.pos_ned[2].toFixed(1)})`;
+  document.getElementById('armText').textContent =
+    (s.armed ? '已武装' : '已上锁') + ' · ' + (s.landed ? '已着陆' : '空中运行');
+  document.getElementById('phaseText').textContent = s.demo_phase;
+  document.getElementById('hbToggleBtn').textContent = s.hb_enabled ? '切断 1 Hz 确认流' : '恢复 1 Hz 确认流';
+
+  const pktBody = document.getElementById('pktBody');
+  pktBody.innerHTML = (s.packet_trace || []).slice(0, 18).map(p => {
+    const cls = p.ok ? 'row-ok' : (p.reason.startsWith('IGNORED') ? 'row-warn' : 'row-bad');
+    return `<tr class="${cls}"><td>${p.no}</td><td>${p.t_s.toFixed(1)}</td><td>${p.msg}</td><td>${p.bytes}</td><td>${p.summary}</td><td>${p.hex}</td></tr>`;
+  }).join('');
+
+  const evtBox = document.getElementById('evtBox');
+  evtBox.innerHTML = (s.event_log || []).slice(0, 18).map(e =>
+    `<div class="log-line ${e.level}">[t=${e.t_s.toFixed(2)}s] ${e.text}</div>`
+  ).join('');
+
+  drawCorridor(s);
+  drawCurves(s);
+}
+
+async function poll() {
+  try {
+    const r = await fetch('/api/state');
+    if (r.ok) renderState(await r.json());
+  } catch (_) {}
+}
+
+async function loadOmnet() {
+  const r = await fetch('/api/omnet_results');
+  if (!r.ok) return;
+  const data = await r.json();
+
+  const notice = document.getElementById('omnetNotice');
+  if (data.source_status === 'waiting') {
+    notice.innerHTML = `<strong>状态：</strong>${data.source_note}。请在已安装 OMNeT++ 6.2.0 / INET 4.5.4 的电脑执行：<code>cd omnetpp_secure_aodv && ./run_all_cases.sh /path/to/inet4.5</code>，完成后把 <code>simulations/results/</code> 拷回此目录刷新页面即可自动加载真实图表。`;
+  } else {
+    notice.innerHTML = `<strong>状态：</strong>${data.source_note}（真实仿真数据，共 ${data.configs.length} 组配置）。`;
+  }
+
+  document.getElementById('edgeBody').innerHTML = data.edges.map(e => {
+    const kindName = e.kind === 'primary' ? '主走廊' : (e.kind === 'backup' ? '备走廊' : '外部注入');
+    return `<tr><td>${e.u} - ${e.v}</td><td>${kindName}</td><td>${e.dist_m}</td><td>${e.prx_dbm}</td><td>+${e.margin_db}</td></tr>`;
+  }).join('');
+
+  drawTopology(data);
+
+  const wrap = document.getElementById('omnetResWrap');
+  const bar = document.getElementById('omnetBarCanvas');
+  if (!data.configs.length) {
+    wrap.innerHTML = '<p style="color:#475569;margin:4px 0;">当前目录暂无 <code>.sca</code> / <code>omnet_summary.json</code>，未伪造任何占位结果。</p>';
+    bar.style.display = 'none';
+  } else {
+    wrap.innerHTML = `<table><thead><tr><th>配置</th><th>PingRx/Tx</th><th>总 PDR</th><th>t≥14s</th><th>HMAC拒收</th><th>屏蔽丢弃</th><th>N5证伪</th><th>切路</th></tr></thead><tbody>` +
+      data.configs.map(c => `<tr><td>${c.config}</td><td>${c.ping_rx}/${c.ping_tx}</td><td>${c.pdr_pct}%</td><td>${c.post_attack_pdr_pct}%</td><td>${c.rrep_hmac_dropped}</td><td>${c.rrep_blocked_hop_dropped}</td><td>${c.verify_disproved}</td><td>${c.route_switches}</td></tr>`).join('') +
+      '</tbody></table>';
+    bar.style.display = 'block';
+    drawOmnetBars(data.configs);
+  }
+}
+
+function drawTopology(data) {
+  const c = document.getElementById('topoCanvas');
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, W, H);
+
+  const mx = x => 55 + (x / 1350) * (W - 110);
+  const my = y => H - (42 + (y / 900) * (H - 84));
+  const byId = {};
+  data.nodes.forEach(n => byId[n.id] = n);
+
+  data.edges.forEach(e => {
+    const a = byId[e.u], b = byId[e.v];
+    ctx.beginPath();
+    ctx.moveTo(mx(a.x), my(a.y));
+    ctx.lineTo(mx(b.x), my(b.y));
+    if (e.kind === 'primary') { ctx.strokeStyle = '#111827'; ctx.lineWidth = 2.2; ctx.setLineDash([]); }
+    else if (e.kind === 'backup') { ctx.strokeStyle = '#1E3A5F'; ctx.lineWidth = 1.8; ctx.setLineDash([7, 4]); }
+    else { ctx.strokeStyle = '#B91C1C'; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]); }
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#334155';
+    ctx.font = '10.5px monospace';
+    ctx.fillText(`${e.dist_m}m`, (mx(a.x) + mx(b.x)) / 2 - 16, (my(a.y) + my(b.y)) / 2 - 6);
+  });
+
+  data.nodes.forEach(n => {
+    const px = mx(n.x), py = my(n.y);
+    ctx.beginPath(); ctx.arc(px, py, 20, 0, Math.PI * 2);
+    ctx.fillStyle = n.id === 'N6' ? '#FEF2F2' : '#FFFFFF';
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = n.id === 'N6' ? '#B91C1C' : '#111827';
+    ctx.stroke();
+    ctx.fillStyle = '#111827';
+    ctx.font = 'bold 12px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(n.id, px, py + 4);
+    ctx.font = '10px sans-serif';
+    ctx.fillStyle = '#475569';
+    ctx.fillText(n.ip, px, py + 32);
+    ctx.textAlign = 'left';
+  });
+}
+
+function drawOmnetBars(configs) {
+  const c = document.getElementById('omnetBarCanvas');
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, W, H);
+  const bw = Math.min(54, (W - 70) / configs.length - 14);
+  configs.forEach((cfg, i) => {
+    const x = 44 + i * ((W - 60) / configs.length);
+    const h = (cfg.pdr_pct / 100) * (H - 65);
+    const y = H - 40 - h;
+    ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#111827'; ctx.lineWidth = 1.5;
+    ctx.fillRect(x, y, bw, h); ctx.strokeRect(x, y, bw, h);
+    ctx.fillStyle = '#111827'; ctx.font = '10.5px monospace';
+    ctx.fillText(`${cfg.pdr_pct}%`, x + 4, y - 5);
+    ctx.font = '9px monospace';
+    ctx.fillText(cfg.config.replace('Case', 'C').slice(0, 11), x - 2, H - 22);
+  });
+}
+
+setInterval(poll, 160);
+poll();
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+signing_bridge:
+  ros__parameters:
+    listen_host: "0.0.0.0"
+    listen_port: 14555
+    trusted_link_id: 1
+    trusted_sysid: 255
+    secret_key_hex: "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff"
+
+safety_state_machine:
+  ros__parameters:
+    control_rate_hz: 20.0
+    normal_max_speed_mps: 3.0
+    alert_max_speed_mps: 1.5
+    alert_reject_window_s: 5.0
+    alert_reject_threshold: 3
+    alert_recovery_clean_s: 5.0
+    return_timeout_s: 5.0
+    cruise_altitude_m: 2.5
+    arrival_pos_tol_m: 0.5
+    arrival_vel_tol_mps: 0.3
+    csv_log_path: "/tmp/px4_security_flight_log.csv"
+    auto_arm_and_offboard: true

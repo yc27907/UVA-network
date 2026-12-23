@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>px4_ros2_security</name>
+  <version>1.0.0</version>
+  <description>MAVLink v2 native signing bridge and 3-state non-blind-landing safety controller for PX4 1.18 + ROS 2 Jazzy.</description>
+  <maintainer email="team@workshop-uav.edu">Zhan Shengping, Yu Tong, Li Haodong</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>ament_python</buildtool_depend>
+
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>px4_msgs</exec_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

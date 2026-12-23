@@ -1,0 +1,28 @@
+# OS & archives
+.DS_Store
+*.zip
+.ai-temp/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+*.egg-info/
+
+# OMNeT++ / INET build outputs & large pcaps (keep .sca/.vec/.json/.png trackable)
+omnetpp_secure_aodv/out/
+omnetpp_secure_aodv/omnetpp_secure_aodv
+omnetpp_secure_aodv/src/*_m.h
+omnetpp_secure_aodv/src/*_m.cc
+*.o
+*.so
+*.dylib
+*.vci
+*.pcap
+
+# ROS / catkin / colcon build outputs
+build/
+install/
+log/
+devel/
