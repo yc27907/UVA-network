@@ -22,6 +22,7 @@ simple EdgeProbeApp like IApp
 
         // 1 Hz probe parameters (aligned with spec: 2 timeouts ~= 2 s < 5 s flight latch)
         double probeStartTime @unit(s) = default(4s);
+        double probeStopTime @unit(s) = default(-1s);
         double probeInterval @unit(s) = default(1s);
         double probeTimeout @unit(s) = default(0.8s);
         int maxConsecutiveTimeouts = default(2);

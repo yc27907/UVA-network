@@ -162,6 +162,7 @@ void EdgeProbeApp::handleProbeTimeout() {
         return;
     awaitingProbeAck = false;
     consecutiveTimeouts++;
+    totalTimeouts++;
     emit(probeTimeoutSignal, 1L);
 
     L3Address curNh = (secGuard != nullptr) ? secGuard->getCurrentNextHopTo(destAddr) : L3Address();
@@ -173,6 +174,7 @@ void EdgeProbeApp::handleProbeTimeout() {
         if (secGuard != nullptr) {
             bool switched = secGuard->blockCurrentNextHopTo(destAddr, "consecutive_probe_timeout");
             if (switched) {
+                switches++;
                 emit(routeSwitchSignal, 1L);
                 emitActiveNextHop();
                 EV_WARN << "[SIM t=" << simTime() << "] [EdgeProbeApp] Route switch triggered -> discovering backup corridor\n";
@@ -186,8 +188,15 @@ void EdgeProbeApp::handleProbeTimeout() {
 }
 
 void EdgeProbeApp::requestSeqVerification(const L3Address &candidateAddr, uint32_t claimedSeq) {
+    Enter_Method("requestSeqVerification");
     if (role != "origin" || !defenseEnabled)
         return;
+    for (auto it = pendingVerifies.begin(); it != pendingVerifies.end(); ) {
+        if (simTime() - it->second.sentAt > probeTimeout)
+            it = pendingVerifies.erase(it);
+        else
+            ++it;
+    }
     uint32_t nonce = nextVerifyNonce++;
     pendingVerifies[nonce] = PendingVerify{candidateAddr, claimedSeq, simTime()};
 
@@ -231,8 +240,11 @@ void EdgeProbeApp::sendSpoofedRrep() {
 
 void EdgeProbeApp::handleMessageWhenUp(cMessage *msg) {
     if (msg == probeTimer) {
-        sendProbe();
-        scheduleAt(simTime() + probeInterval, probeTimer);
+        simtime_t stop = par("probeStopTime");
+        if (stop < SIMTIME_ZERO || simTime() < stop) {
+            sendProbe();
+            scheduleAt(simTime() + probeInterval, probeTimer);
+        }
     } else if (msg == probeTimeoutTimer) {
         handleProbeTimeout();
     } else if (msg == spoofTimer) {
@@ -287,12 +299,13 @@ void EdgeProbeApp::socketDataArrived(UdpSocket *sock, Packet *packet) {
                     << rx->getSeqOrNonce() << " actualSeq=" << edgeLocalSeq << "\n";
         }
     } else if (role == "origin") {
-        if (rx->getMsgType() == EDGE_PROBE_ACK && awaitingProbeAck &&
+        if (rx->getMsgType() == EDGE_PROBE_ACK && srcAddr == destAddr && awaitingProbeAck &&
             rx->getSeqOrNonce() == inflightProbeSeq) {
             awaitingProbeAck = false;
             consecutiveTimeouts = 0;
             cancelEvent(probeTimeoutTimer);
             double rtt = (simTime() - rx->getSendTime()).dbl();
+            acknowledged++;
             emit(probeAckedSignal, 1L);
             emit(probeRttSignal, rtt);
             emitActiveNextHop();
@@ -304,7 +317,10 @@ void EdgeProbeApp::socketDataArrived(UdpSocket *sock, Packet *packet) {
             }
         } else if (rx->getMsgType() == EDGE_VERIFY_ACK) {
             auto it = pendingVerifies.find(rx->getSeqOrNonce());
-            if (it != pendingVerifies.end()) {
+            if (it != pendingVerifies.end() && srcAddr == destAddr &&
+                rx->getCandidateAddr() == it->second.candidateAddr &&
+                rx->getClaimedSeq() == it->second.claimedSeq &&
+                simTime() - it->second.sentAt <= probeTimeout) {
                 const PendingVerify pv = it->second;
                 pendingVerifies.erase(it);
                 uint32_t actualN5Seq = rx->getActualSeq();
@@ -323,6 +339,30 @@ void EdgeProbeApp::socketDataArrived(UdpSocket *sock, Packet *packet) {
     }
 
     delete packet;
+}
+
+// Draw the corridor selected by the live routing table, never a time-based replay.
+void EdgeProbeApp::refreshDisplay() const {
+    if (!isOriginRole() || !secGuard || destAddr.isUnspecified())
+        return;
+    auto canvas = getParentModule()->getParentModule()->getCanvas();
+    auto upper = dynamic_cast<cPolylineFigure *>(canvas->getFigure("primary"));
+    auto lower = dynamic_cast<cPolylineFigure *>(canvas->getFigure("backup"));
+    auto state = dynamic_cast<cTextFigure *>(canvas->getFigure("state"));
+    auto stats = dynamic_cast<cTextFigure *>(canvas->getFigure("stats"));
+    if (!upper || !lower || !state || !stats)
+        return;
+    long hop = extractLastOctet(secGuard->getCurrentNextHopTo(destAddr));
+    const char *color = consecutiveTimeouts ? "#BA402D" : hop == 4 ? "#00796B" : "#214B82";
+    upper->setLineColor(hop == 2 ? color : "#CBD6E2");
+    lower->setLineColor(hop == 4 ? color : "#CBD6E2");
+    state->setColor(color);
+    state->setText(hop == 2 ? "N0  >  N1  >  N2  >  N5" :
+                   hop == 4 ? "N0  >  N3  >  N4  >  N5" : "AODV  /  NO ROUTE");
+    std::ostringstream s;
+    s << "Probe ACK  " << acknowledged << "     |     Timeouts  " << totalTimeouts
+      << "     |     Route switches  " << switches;
+    stats->setText(s.str().c_str());
 }
 
 void EdgeProbeApp::finish() {

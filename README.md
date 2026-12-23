@@ -49,6 +49,8 @@
     └── static/index.html                  # 走廊俯视轨迹、速度/高度曲线、报文抓包视窗与拓扑结果页
 ```
 
+**网络层答辩（詹笙平）**：[3 分钟逐字稿与答辩速查](docs/詹笙平_网络层汇报稿.md)　[可编辑 Word](docs/詹笙平_网络层汇报稿.docx)　[打印版 PDF](docs/詹笙平_网络层汇报稿.pdf)
+
 ## 二、5 个核心验证用例与对应脚本
 
 | 编号 | 验证用例 | 运行环境 | 一键触发/配置 | 核心通过判据 |
@@ -82,7 +84,7 @@ python3 demo_console/run_demo.py
 
 ### 4.1 当前进度
 
-1. **网络层安全路由（`omnetpp_secure_aodv/`）**：已完成全部代码编写与拓扑几何校验，待在 `OMNeT++ 6.2.0 / INET 4.5.4` 实机编译运行 **5 组配置**（`Baseline_Clean`、`Case1_ExternalSpoofDefense`、`Case2a_SeqVerifyDisproof`、`Case2b_BlackholeNoDefense`、`Case2b_BlackholeDefense`），保留 `.sca/.vec` 结果文件与 Qtenv 录屏。
+1. **网络层安全路由（詹笙平）**：Windows 实机已完成五组仿真及 Qtenv 录屏。[实测数据与讲稿](omnetpp_secure_aodv/詹笙平_网络层实验与答辩.md) · [90 秒视频](omnetpp_secure_aodv/simulations/results/Qtenv_Case2b.mp4) · [复现](omnetpp_secure_aodv/README_OMNET.md)
 2. **控制链路签名与飞控降级（`px4_ros2_security/` 与 `demo_console/`）**：已完成核心签名网桥、三级降级状态机、6 项自动化单元测试与本机真实 UDP 交互演示台（`demo_console`，采用一阶运动学模型兜底）；除现有 `px4_ros2_security/`（ROS 2 Jazzy）外，若学校 `Ubuntu 20.04 + ROS Noetic + Prometheus PX4 + Gazebo + MAVROS` 平台可正常登录，可直接补充 ROS 1 / MAVROS 适配包跑真实 Gazebo 飞行。
 3. **配套文档与汇报材料**：已完成 `docs/00_接口与协议规格说明.md`、`docs/01_需求分析说明书.md`、`docs/02_概要设计说明书.md` 初稿；`docs/03_详细设计说明书.md`、`docs/04_用户使用手册.md`、期末考查报告 PDF（需贴三人个人签名）与 10 分钟三人接力答辩 PPT 待实验结果与平台定型后补齐。
 
@@ -97,6 +99,6 @@ python3 demo_console/run_demo.py
 ### 4.3 待组内确认项
 
 1. 拟定分工与答辩接力顺序是否需要调整。
-2. `OMNeT++ 6.2.0 / INET 4.5.4` 实机运行 5 组配置并回传 `simulations/results/`（`.sca/.vec`）及 Qtenv 录屏。
+2. 网络层实测结果与录屏已在本地就绪，组内确认收件与答辩播放设备。
 3. 确认学校 `Ubuntu 20.04 + ROS Noetic + Prometheus PX4 + Gazebo + MAVROS` 平台当前是否可正常登录。
 4. 三位成员分别准备白纸手写个人签名照片，用于插入期末报告 PDF 作者栏。

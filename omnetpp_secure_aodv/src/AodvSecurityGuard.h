@@ -60,7 +60,7 @@ class AodvSecurityGuard : public omnetpp::cSimpleModule, public inet::NetfilterB
     bool hasActiveRouteTo(const inet::L3Address &dest) const;
 
   public:
-    virtual ~AodvSecurityGuard();
+    ~AodvSecurityGuard() override = default;
 
     // Public control & telemetry APIs called by EdgeProbeApp
     void blockNextHop(const inet::L3Address &nextHop, const char *reason);

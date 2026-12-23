@@ -21,16 +21,10 @@ Define_Module(AodvSecurityGuard);
 
 static constexpr int AODV_UDP_PORT = 654;
 static constexpr uint32_t SAOD_MAGIC = 0x53414F44;
-static constexpr B UDP_HDR_LEN = B(8);
-static constexpr B RREP_CHUNK_LEN = B(20);
-static constexpr B RREQ_CHUNK_LEN = B(24);
-static constexpr B TRAILER_LEN = B(16);
-
-AodvSecurityGuard::~AodvSecurityGuard() {
-    if (networkProtocol != nullptr) {
-        networkProtocol->unregisterHook(this);
-    }
-}
+static const B UDP_HDR_LEN = B(8);
+static const B RREP_CHUNK_LEN = B(20);
+static const B RREQ_CHUNK_LEN = B(24);
+static const B TRAILER_LEN = B(16);
 
 void AodvSecurityGuard::initialize(int stage) {
     cSimpleModule::initialize(stage);
@@ -117,6 +111,7 @@ void AodvSecurityGuard::updateTrustedEdgeSeq(uint32_t seqNum) {
 }
 
 void AodvSecurityGuard::blockNextHop(const L3Address &nextHop, const char *reason) {
+    Enter_Method("blockNextHop");
     if (nextHop.isUnspecified())
         return;
     blockedNextHops[nextHop] = simTime() + blockDuration;
@@ -163,7 +158,7 @@ INetfilter::IHook::Result AodvSecurityGuard::datagramLocalOutHook(Packet *datagr
     if (!udpHdrPeek || udpHdrPeek->getDestPort() != AODV_UDP_PORT)
         return ACCEPT;
 
-    auto rrepPeek = datagram->peekDataAt<inet::aodv::Rrep>(ipLen + UDP_HDR_LEN, RREP_CHUNK_LEN, Chunk::PF_ALLOW_NULLPTR);
+    auto rrepPeek = dynamicPtrCast<const inet::aodv::Rrep>(datagram->peekDataAt(ipLen + UDP_HDR_LEN));
     if (!rrepPeek || rrepPeek->getPacketType() != inet::aodv::RREP)
         return ACCEPT;
 
@@ -203,11 +198,7 @@ INetfilter::IHook::Result AodvSecurityGuard::datagramLocalOutHook(Packet *datagr
         datagram->insertAtBack(trailer);
 
         udpHdr->setTotalLengthField(udpHdr->getTotalLengthField() + TRAILER_LEN);
-        udpHdr->setCrcMode(CRC_DECLARED_CORRECT);
-        udpHdr->setCrc(0);
         ipHdr->setTotalLengthField(ipHdr->getTotalLengthField() + TRAILER_LEN);
-        ipHdr->setCrcMode(CRC_DECLARED_CORRECT);
-        ipHdr->setCrc(0);
     } else {
         datagram->insertAtFront(rrep);
     }
@@ -238,7 +229,7 @@ INetfilter::IHook::Result AodvSecurityGuard::datagramPreRoutingHook(Packet *data
     // Deterministic primary-corridor convergence helper: backup relay ignores early RREQs
     if (rreqIgnoreUntil > 0 && simTime() < rreqIgnoreUntil &&
         datagram->getDataLength() >= ipLen + UDP_HDR_LEN + RREQ_CHUNK_LEN) {
-        auto rreqPeek = datagram->peekDataAt<inet::aodv::Rreq>(ipLen + UDP_HDR_LEN, RREQ_CHUNK_LEN, Chunk::PF_ALLOW_NULLPTR);
+        auto rreqPeek = dynamicPtrCast<const inet::aodv::Rreq>(datagram->peekDataAt(ipLen + UDP_HDR_LEN));
         if (rreqPeek != nullptr && rreqPeek->getPacketType() == inet::aodv::RREQ) {
             EV_INFO << "[SIM t=" << simTime() << "] [AodvSecurityGuard] Backup relay delaying early RREQ from "
                     << senderAddr << " until t=" << rreqIgnoreUntil << "\n";
@@ -249,7 +240,7 @@ INetfilter::IHook::Result AodvSecurityGuard::datagramPreRoutingHook(Packet *data
     if (datagram->getDataLength() < ipLen + UDP_HDR_LEN + RREP_CHUNK_LEN)
         return ACCEPT;
 
-    auto rrepPeek = datagram->peekDataAt<inet::aodv::Rrep>(ipLen + UDP_HDR_LEN, RREP_CHUNK_LEN, Chunk::PF_ALLOW_NULLPTR);
+    auto rrepPeek = dynamicPtrCast<const inet::aodv::Rrep>(datagram->peekDataAt(ipLen + UDP_HDR_LEN));
     if (!rrepPeek || rrepPeek->getPacketType() != inet::aodv::RREP)
         return ACCEPT;
 
@@ -269,21 +260,14 @@ INetfilter::IHook::Result AodvSecurityGuard::datagramPreRoutingHook(Packet *data
         return ACCEPT;
     }
 
-    // Pop IPv4 + UDP + RREP with explicit lengths so SequenceChunk splits accurately
-    auto ipHdr = datagram->removeAtFront<Ipv4Header>(ipLen);
-    auto udpHdr = datagram->removeAtFront<UdpHeader>(UDP_HDR_LEN);
-    auto rrep = datagram->removeAtFront<inet::aodv::Rrep>(RREP_CHUNK_LEN);
-
-    if (datagram->getDataLength() < TRAILER_LEN) {
-        EV_WARN << "[SIM t=" << simTime() << "] [AodvSecurityGuard] Missing RrepAuthTrailer from "
-                << senderAddr << " -> DROP\n";
-        emit(rrepHmacDroppedSignal, 1L);
-        return DROP;
-    }
-
-    auto trailer = datagram->removeAtFront<RrepAuthTrailer>(TRAILER_LEN);
+    // Keep the received bytes intact for UDP checksum verification. Stock
+    // AODV consumes only the RREP chunk, not the hop-local trailer.
+    auto rrep = rrepPeek;
+    Ptr<const RrepAuthTrailer> trailer;
+    if (datagram->getDataLength() == ipLen + UDP_HDR_LEN + RREP_CHUNK_LEN + TRAILER_LEN)
+        trailer = dynamicPtrCast<const RrepAuthTrailer>(datagram->peekDataAt(ipLen + UDP_HDR_LEN + RREP_CHUNK_LEN));
     uint64_t expectedHmac = computeRrepHmac(rrep, groupKey);
-    if (trailer->getMagic() != SAOD_MAGIC ||
+    if (!trailer || trailer->getMagic() != SAOD_MAGIC ||
         trailer->getSignedHopCount() != rrep->getHopCount() ||
         trailer->getHmac64() != expectedHmac) {
         EV_WARN << "[SIM t=" << simTime() << "] [AodvSecurityGuard] Invalid RREP group HMAC from "
@@ -322,17 +306,6 @@ INetfilter::IHook::Result AodvSecurityGuard::datagramPreRoutingHook(Packet *data
         }
     }
 
-    // Strip 16-byte trailer cleanly and keep declared CRC mode consistent for PcapRecorder
-    udpHdr->setTotalLengthField(udpHdr->getTotalLengthField() - TRAILER_LEN);
-    udpHdr->setCrcMode(CRC_DECLARED_CORRECT);
-    udpHdr->setCrc(0);
-    ipHdr->setTotalLengthField(ipHdr->getTotalLengthField() - TRAILER_LEN);
-    ipHdr->setCrcMode(CRC_DECLARED_CORRECT);
-    ipHdr->setCrc(0);
-
-    datagram->insertAtFront(rrep);
-    datagram->insertAtFront(udpHdr);
-    datagram->insertAtFront(ipHdr);
     return ACCEPT;
 }
 

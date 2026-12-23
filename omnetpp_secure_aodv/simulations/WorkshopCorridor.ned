@@ -13,36 +13,42 @@ network WorkshopCorridor
 {
     parameters:
         bool enableExternalSpoofer = default(false);
-        @display("bgb=1500,960");
+        @display("bgb=1050,480,#F5F9FD");
+        @figure[primary](type=polyline; points=216,228,425,125,730,125,939,228; zIndex=-1; lineWidth=5; lineColor=#CBD6E2);
+        @figure[backup](type=polyline; points=216,252,425,355,730,355,939,252; zIndex=-1; lineWidth=5; lineColor=#CBD6E2);
+        @figure[upper](type=text; pos=579,66; anchor=c; text="PRIMARY   /   N1 + N2"; font=Arial,14,bold; color=#214B82);
+        @figure[lower](type=text; pos=579,426; anchor=c; text="BACKUP   /   N3 + N4"; font=Arial,14,bold; color=#00796B);
+        @figure[state](type=text; pos=579,216; anchor=c; text="AODV"; font=Arial,18,bold; color=#17345B);
+        @figure[stats](type=text; pos=579,258; anchor=c; text=""; font=Arial,13; color=#374E68);
     submodules:
         visualizer: IntegratedCanvasVisualizer {
-            @display("p=80,80");
+            @display("p=65,92");
         }
         configurator: Ipv4NetworkConfigurator {
-            @display("p=80,160");
+            @display("p=65,211");
         }
         radioMedium: Ieee80211ScalarRadioMedium {
-            @display("p=80,240");
+            @display("p=65,335");
         }
         n0: SecureManetRouter {
-            @display("p=120,480;i=device/drone");
+            @display("p=190,240;i=misc/drone");
         }
         n1: SecureManetRouter {
-            @display("p=520,200;i=device/drone");
+            @display("p=425,125;i=misc/drone");
         }
         n2: SecureManetRouter {
-            @display("p=960,200;i=device/drone");
+            @display("p=730,125;i=misc/drone");
         }
         n3: SecureManetRouter {
-            @display("p=540,760;i=device/drone");
+            @display("p=425,355;i=misc/drone");
         }
         n4: SecureManetRouter {
-            @display("p=960,760;i=device/drone");
+            @display("p=730,355;i=misc/drone");
         }
         n5: SecureManetRouter {
-            @display("p=1380,480;i=device/server");
+            @display("p=965,240;i=device/server");
         }
         n6: SecureManetRouter if enableExternalSpoofer {
-            @display("p=320,320;i=device/laptop");
+            @display("p=230,65;i=device/laptop");
         }
 }

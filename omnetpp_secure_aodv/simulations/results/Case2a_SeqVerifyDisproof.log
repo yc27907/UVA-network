@@ -1,0 +1,173 @@
+OMNeT++ Discrete Event Simulation  (C) 1992-2025 Andras Varga, OpenSim Ltd.
+Version: 6.2.0, build: 250714-83e173e93a, edition: Academic Public License -- NOT FOR COMMERCIAL USE
+See the license for distribution terms and warranty disclaimer
+
+Setting up Cmdenv...
+
+Loading NED files from ..:  5
+Loading NED files from G:/workbuddy-ai/2026-09-29-08-10-27/manet-lab/tools/inet4.5/src:  1187
+
+Preparing for running configuration Case2a_SeqVerifyDisproof, run #0...
+Assigned runID=Case2a_SeqVerifyDisproof-0-20261223-19:32:16-11868
+Setting up network "secureaodv.simulations.WorkshopCorridor"...
+Initializing...
+
+Running simulation...
+[WARN]	Can't forward the RREQ because of its small (<= 1) TTL: 0 or the AODV reboot has not completed yet
+[WARN]	The same packet has arrived within PATH_DISCOVERY_TIME= 5.6. Discarding it
+[WARN]	The same packet has arrived within PATH_DISCOVERY_TIME= 5.6. Discarding it
+[WARN]	The same packet has arrived within PATH_DISCOVERY_TIME= 5.6. Discarding it
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=0 ttl=30 time=334.962463534 msec (ping0-reply)
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=1 ttl=30 time=2.561187622 msec (ping1-reply)
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=2 ttl=30 time=3.160459054 msec (ping2-reply)
+[INFO]	[SIM t=4.003815527844] [EdgeProbeApp] ProbeAck seq=1 via nextHop=10.0.0.2 rtt=3.81553ms actualN5Seq=1
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=3 ttl=30 time=2.521187622 msec (ping3-reply)
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=4 ttl=30 time=3.432375244 msec (ping4-reply)
+[INFO]	[SIM t=5.004212410266] [EdgeProbeApp] ProbeAck seq=2 via nextHop=10.0.0.2 rtt=4.21241ms actualN5Seq=1
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=5 ttl=30 time=2.641187622 msec (ping5-reply)
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=6 ttl=30 time=3.320207624 msec (ping6-reply)
+[INFO]	[SIM t=6.004571360224] [EdgeProbeApp] ProbeAck seq=3 via nextHop=10.0.0.2 rtt=4.57136ms actualN5Seq=1
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=7 ttl=30 time=2.561187622 msec (ping7-reply)
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=8 ttl=30 time=2.445222644 msec (ping8-reply)
+[INFO]	[SIM t=7.004536410266] [EdgeProbeApp] ProbeAck seq=4 via nextHop=10.0.0.2 rtt=4.53641ms actualN5Seq=1
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=9 ttl=30 time=2.301187622 msec (ping9-reply)
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=10 ttl=30 time=3.452375244 msec (ping10-reply)
+[INFO]	[SIM t=8.004107444034] [EdgeProbeApp] ProbeAck seq=5 via nextHop=10.0.0.2 rtt=4.10744ms actualN5Seq=1
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=11 ttl=30 time=2.761187622 msec (ping11-reply)
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=12 ttl=30 time=3.276375244 msec (ping12-reply)
+[INFO]	[SIM t=9.004291444034] [EdgeProbeApp] ProbeAck seq=6 via nextHop=10.0.0.2 rtt=4.29144ms actualN5Seq=1
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=13 ttl=30 time=1.941187622 msec (ping13-reply)
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=14 ttl=30 time=2.360291434 msec (ping14-reply)
+[INFO]	[SIM t=10.004291444034] [EdgeProbeApp] ProbeAck seq=7 via nextHop=10.0.0.2 rtt=4.29144ms actualN5Seq=1
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=15 ttl=30 time=2.481187622 msec (ping15-reply)
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=16 ttl=30 time=4.304291434 msec (ping16-reply)
+[INFO]	[SIM t=11.005212375244] [EdgeProbeApp] ProbeAck seq=8 via nextHop=10.0.0.2 rtt=5.21238ms actualN5Seq=1
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=17 ttl=30 time=1.921187622 msec (ping17-reply)
+[WARN]	[SIM t=12] [EdgeProbeApp] Compromised relay N3 injected InflatedSeqRREP #1 (destSeqNum=999) toward 10.0.0.1
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=18 ttl=30 time=5.868375244 msec (ping18-reply)
+[INFO]	[SIM t=12.006323444034] [EdgeProbeApp] ProbeAck seq=9 via nextHop=10.0.0.2 rtt=6.32344ms actualN5Seq=1
+[WARN]	[SIM t=12.322162239493] [AodvSecurityGuard] Abnormal destSeqNum jump delta=998 from 10.0.0.4 (claimed=999, trusted=1); holding RREP and requesting N5 verification
+[INFO]	[SIM t=12.322162239493] [EdgeProbeApp] Sent VerifyReq nonce=1000 candidate=10.0.0.4 claimedSeq=999
+[INFO]	[SIM t=12.323275833304] [EdgeProbeApp] N5 replied VerifyAck nonce=1000 actualSeq=1
+[WARN]	[SIM t=12.324909427115] [EdgeProbeApp] N5 VerifyAck DISPROVED candidate=10.0.0.4 claimedSeq=999 > actualN5Seq=1 -> BLOCKING
+[WARN]	[SIM t=12.324909427115] [AodvSecurityGuard] Blocked next hop 10.0.0.4 until t=42.324909427115 reason=n5_receipt_disproved_seq
+[WARN]	The same packet has arrived within PATH_DISCOVERY_TIME= 5.6. Discarding it
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=19 ttl=30 time=2.081187622 msec (ping19-reply)
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=20 ttl=30 time=3.656459054 msec (ping20-reply)
+[INFO]	[SIM t=13.004296494076] [EdgeProbeApp] ProbeAck seq=10 via nextHop=10.0.0.2 rtt=4.29649ms actualN5Seq=1
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=21 ttl=30 time=2.981187622 msec (ping21-reply)
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=22 ttl=30 time=3.336375244 msec (ping22-reply)
+[INFO]	[SIM t=14.004151444034] [EdgeProbeApp] ProbeAck seq=11 via nextHop=10.0.0.2 rtt=4.15144ms actualN5Seq=1
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=23 ttl=30 time=2.821187622 msec (ping23-reply)
+[WARN]	[SIM t=15] [EdgeProbeApp] Compromised relay N3 injected InflatedSeqRREP #2 (destSeqNum=999) toward 10.0.0.1
+[WARN]	[SIM t=15.0012141331] [AodvSecurityGuard] Dropping RREP from blocked next hop 10.0.0.4
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=24 ttl=30 time=5.080473322 msec (ping24-reply)
+[INFO]	[SIM t=15.005720508344] [EdgeProbeApp] ProbeAck seq=12 via nextHop=10.0.0.2 rtt=5.72051ms actualN5Seq=1
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=25 ttl=30 time=2.161187622 msec (ping25-reply)
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=26 ttl=30 time=3.635444034 msec (ping26-reply)
+[INFO]	[SIM t=16.004015479056] [EdgeProbeApp] ProbeAck seq=13 via nextHop=10.0.0.2 rtt=4.01548ms actualN5Seq=1
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=27 ttl=30 time=2.261187622 msec (ping27-reply)
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=28 ttl=30 time=3.879527844 msec (ping28-reply)
+[INFO]	[SIM t=17.004319562866] [EdgeProbeApp] ProbeAck seq=14 via nextHop=10.0.0.2 rtt=4.31956ms actualN5Seq=1
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=29 ttl=30 time=2.161187622 msec (ping29-reply)
+[WARN]	[SIM t=18] [EdgeProbeApp] Compromised relay N3 injected InflatedSeqRREP #3 (destSeqNum=999) toward 10.0.0.1
+[WARN]	[SIM t=18.0012141331] [AodvSecurityGuard] Dropping RREP from blocked next hop 10.0.0.4
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=30 ttl=30 time=4.156473322 msec (ping30-reply)
+[INFO]	[SIM t=18.004731542112] [EdgeProbeApp] ProbeAck seq=15 via nextHop=10.0.0.2 rtt=4.73154ms actualN5Seq=1
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=31 ttl=30 time=1.661187622 msec (ping31-reply)
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=32 ttl=30 time=1.900291434 msec (ping32-reply)
+[INFO]	[SIM t=19.003831444034] [EdgeProbeApp] ProbeAck seq=16 via nextHop=10.0.0.2 rtt=3.83144ms actualN5Seq=1
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=33 ttl=30 time=2.581187622 msec (ping33-reply)
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=34 ttl=30 time=3.775444034 msec (ping34-reply)
+[INFO]	[SIM t=20.004075479056] [EdgeProbeApp] ProbeAck seq=17 via nextHop=10.0.0.2 rtt=4.07548ms actualN5Seq=1
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=35 ttl=30 time=2.841187622 msec (ping35-reply)
+[WARN]	[SIM t=21] [EdgeProbeApp] Compromised relay N3 injected InflatedSeqRREP #4 (destSeqNum=999) toward 10.0.0.1
+[WARN]	[SIM t=21.00056006655] [AodvSecurityGuard] Dropping RREP from blocked next hop 10.0.0.4
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=36 ttl=30 time=2.994322962 msec (ping36-reply)
+[INFO]	[SIM t=21.004725475562] [EdgeProbeApp] ProbeAck seq=18 via nextHop=10.0.0.2 rtt=4.72548ms actualN5Seq=1
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=37 ttl=30 time=2.261187622 msec (ping37-reply)
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=38 ttl=30 time=3.076375244 msec (ping38-reply)
+[INFO]	[SIM t=22.004071444034] [EdgeProbeApp] ProbeAck seq=19 via nextHop=10.0.0.2 rtt=4.07144ms actualN5Seq=1
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=39 ttl=30 time=2.481187622 msec (ping39-reply)
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=40 ttl=30 time=3.660459054 msec (ping40-reply)
+[INFO]	[SIM t=23.004175527844] [EdgeProbeApp] ProbeAck seq=20 via nextHop=10.0.0.2 rtt=4.17553ms actualN5Seq=1
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=41 ttl=30 time=2.841187622 msec (ping41-reply)
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=42 ttl=30 time=3.775444034 msec (ping42-reply)
+[INFO]	[SIM t=24.004395479056] [EdgeProbeApp] ProbeAck seq=21 via nextHop=10.0.0.2 rtt=4.39548ms actualN5Seq=1
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=43 ttl=30 time=3.101187622 msec (ping43-reply)
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=44 ttl=30 time=3.288375244 msec (ping44-reply)
+[INFO]	[SIM t=25.003808410266] [EdgeProbeApp] ProbeAck seq=22 via nextHop=10.0.0.2 rtt=3.80841ms actualN5Seq=1
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=45 ttl=30 time=2.441187622 msec (ping45-reply)
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=46 ttl=30 time=3.315444034 msec (ping46-reply)
+[INFO]	[SIM t=26.003615479056] [EdgeProbeApp] ProbeAck seq=23 via nextHop=10.0.0.2 rtt=3.61548ms actualN5Seq=1
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=47 ttl=30 time=2.561187622 msec (ping47-reply)
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=48 ttl=30 time=3.815444034 msec (ping48-reply)
+[INFO]	[SIM t=27.004495479056] [EdgeProbeApp] ProbeAck seq=24 via nextHop=10.0.0.2 rtt=4.49548ms actualN5Seq=1
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=49 ttl=30 time=3.101187622 msec (ping49-reply)
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=50 ttl=30 time=5.156375244 msec (ping50-reply)
+[INFO]	[SIM t=28.005751444034] [EdgeProbeApp] ProbeAck seq=25 via nextHop=10.0.0.2 rtt=5.75144ms actualN5Seq=1
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=51 ttl=30 time=2.041187622 msec (ping51-reply)
+[WARN]	Dropping duplicate packet (inet::Packet)ping52 (120 B) (inet::SequenceChunk) length = 135 B.
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=52 ttl=30 time=4.064375244 msec (ping52-reply)
+[INFO]	[SIM t=29.004564410266] [EdgeProbeApp] ProbeAck seq=26 via nextHop=10.0.0.2 rtt=4.56441ms actualN5Seq=1
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=53 ttl=30 time=2.721187622 msec (ping53-reply)
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=54 ttl=30 time=4.632375244 msec (ping54-reply)
+[INFO]	[SIM t=30.005407444034] [EdgeProbeApp] ProbeAck seq=27 via nextHop=10.0.0.2 rtt=5.40744ms actualN5Seq=1
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=55 ttl=30 time=3.081187622 msec (ping55-reply)
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=56 ttl=30 time=3.455444034 msec (ping56-reply)
+[INFO]	[SIM t=31.004055479056] [EdgeProbeApp] ProbeAck seq=28 via nextHop=10.0.0.2 rtt=4.05548ms actualN5Seq=1
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=57 ttl=30 time=2.581187622 msec (ping57-reply)
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=58 ttl=30 time=3.256375244 msec (ping58-reply)
+[INFO]	[SIM t=32.003871444034] [EdgeProbeApp] ProbeAck seq=29 via nextHop=10.0.0.2 rtt=3.87144ms actualN5Seq=1
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=59 ttl=30 time=2.681187622 msec (ping59-reply)
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=60 ttl=30 time=3.260459054 msec (ping60-reply)
+[INFO]	[SIM t=33.004095527844] [EdgeProbeApp] ProbeAck seq=30 via nextHop=10.0.0.2 rtt=4.09553ms actualN5Seq=1
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=61 ttl=30 time=1.441187622 msec (ping61-reply)
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=62 ttl=30 time=3.059341476 msec (ping62-reply)
+[INFO]	[SIM t=34.006213390264] [EdgeProbeApp] ProbeAck seq=31 via nextHop=10.0.0.2 rtt=6.21339ms actualN5Seq=1
+[WARN]	Dropping duplicate packet (inet::Packet)EdgeProbeReq (104 B) (inet::SequenceChunk) length = 111 B.
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=63 ttl=30 time=2.541187622 msec (ping63-reply)
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=64 ttl=30 time=3.236375244 msec (ping64-reply)
+[INFO]	[SIM t=35.004231444034] [EdgeProbeApp] ProbeAck seq=32 via nextHop=10.0.0.2 rtt=4.23144ms actualN5Seq=1
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=65 ttl=30 time=2.221187622 msec (ping65-reply)
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=66 ttl=30 time=2.380291434 msec (ping66-reply)
+[INFO]	[SIM t=36.004491444034] [EdgeProbeApp] ProbeAck seq=33 via nextHop=10.0.0.2 rtt=4.49144ms actualN5Seq=1
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=67 ttl=30 time=2.361187622 msec (ping67-reply)
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=68 ttl=30 time=3.436459054 msec (ping68-reply)
+[INFO]	[SIM t=37.003596494076] [EdgeProbeApp] ProbeAck seq=34 via nextHop=10.0.0.2 rtt=3.59649ms actualN5Seq=1
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=69 ttl=30 time=2.201187622 msec (ping69-reply)
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=70 ttl=30 time=3.564291434 msec (ping70-reply)
+[INFO]	[SIM t=38.004675444034] [EdgeProbeApp] ProbeAck seq=35 via nextHop=10.0.0.2 rtt=4.67544ms actualN5Seq=1
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=71 ttl=30 time=2.501187622 msec (ping71-reply)
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=72 ttl=30 time=3.596375244 msec (ping72-reply)
+[INFO]	[SIM t=39.004111444034] [EdgeProbeApp] ProbeAck seq=36 via nextHop=10.0.0.2 rtt=4.11144ms actualN5Seq=1
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=73 ttl=30 time=3.001187622 msec (ping73-reply)
+[WARN]	Dropping duplicate packet (inet::Packet)ping74 (120 B) (inet::SequenceChunk) length = 135 B.
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=74 ttl=30 time=3.529222644 msec (ping74-reply)
+[INFO]	[SIM t=40.004740375244] [EdgeProbeApp] ProbeAck seq=37 via nextHop=10.0.0.2 rtt=4.74038ms actualN5Seq=1
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=75 ttl=30 time=2.281187622 msec (ping75-reply)
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=76 ttl=30 time=3.819527844 msec (ping76-reply)
+[INFO]	[SIM t=41.004159562866] [EdgeProbeApp] ProbeAck seq=38 via nextHop=10.0.0.2 rtt=4.15956ms actualN5Seq=1
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=77 ttl=30 time=2.741187622 msec (ping77-reply)
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=78 ttl=30 time=3.872291434 msec (ping78-reply)
+[INFO]	[SIM t=42.004900375244] [EdgeProbeApp] ProbeAck seq=39 via nextHop=10.0.0.2 rtt=4.90038ms actualN5Seq=1
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=79 ttl=30 time=2.541187622 msec (ping79-reply)
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=80 ttl=30 time=2.840375244 msec (ping80-reply)
+[INFO]	[SIM t=43.003908459054] [EdgeProbeApp] ProbeAck seq=40 via nextHop=10.0.0.2 rtt=3.90846ms actualN5Seq=1
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=81 ttl=30 time=2.201187622 msec (ping81-reply)
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=82 ttl=30 time=10.497187622 msec (ping82-reply)
+[INFO]	[SIM t=44.016404375244] [EdgeProbeApp] ProbeAck seq=41 via nextHop=10.0.0.2 rtt=16.4044ms actualN5Seq=1
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=83 ttl=30 time=2.281187622 msec (ping83-reply)
+
+<!> Simulation time limit reached -- at t=45s, event #35599
+
+Calling finish() at end of Run #0...
+--------------------------------------------------------
+	WorkshopCorridor.n0.app[0]
+--------------------------------------------------------
+sent: 84   received: 84   loss rate (%): 0
+round-trip min/avg/max (ms): 1.44119/7.03614/334.962
+stddev (ms): 36.2287   variance:0.00131252
+--------------------------------------------------------
+
+End.

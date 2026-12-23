@@ -54,6 +54,10 @@ class EdgeProbeApp : public inet::ApplicationBase, public inet::UdpSocket::ICall
     uint32_t inflightProbeSeq = 0;
     bool awaitingProbeAck = false;
     int consecutiveTimeouts = 0;
+    int totalTimeouts = 0;
+    int acknowledged = 0;
+    int switches = 0;
+    void refreshDisplay() const override;
 
     // Edge station (N5) own tracked live AODV sequence number
     uint32_t edgeLocalSeq = 1;

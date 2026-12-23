@@ -1,6 +1,23 @@
 # 子系统 1：OMNeT++ 6.2.0 / INET 4.5.4 操作清单（给队友）
 
-## 1. 一键编译并跑完 5 组对照实验
+## Windows 本机实测（詹笙平）
+
+[实验结果与第一棒讲稿](詹笙平_网络层实验与答辩.md) · [90 秒中文字幕 Qtenv 实录](simulations/results/Qtenv_Case2b.mp4)
+
+在本目录打开 PowerShell 7。脚本使用本机 G 盘 manet-lab/tools 内的 OMNeT++ 6.2.0、clang64、Python 和已编译的 INET 4.5.4。换机器时用 -Tools 指定包含 omnetpp-6.2.0、inet4.5 两个子目录的路径。
+
+~~~powershell
+# 只读验收现有数据，Python 3.10+，无需编译
+python scripts/verify_cases.py
+
+# 编译并重跑五组，将覆盖同名原始数据和图表；先保留交付 ZIP
+.\run_windows.ps1
+
+# 打开 Qtenv 防护组；点 Run，输出与批量结果分开
+.\run_windows.ps1 -Qtenv
+~~~
+
+## 1. Bash 环境一键编译并跑完 5 组对照实验
 
 把整个 `omnetpp_secure_aodv/` 文件夹拷到已装好 `OMNeT++ 6.2.0` 与 `INET 4.5.4` 的目录（与 `inet4.5/` 同级，或手动传入路径），执行：
 
@@ -30,8 +47,8 @@ chmod +x run_all_cases.sh
 cd omnetpp_secure_aodv/simulations
 source /path/to/omnetpp-6.2.0/setenv
 INET_ROOT=/path/to/inet4.5
-../src/out/gcc-release/src/omnetpp_secure_aodv -u Qtenv -c Case2b_BlackholeDefense \
-  -n "..:../src:$INET_ROOT/src" -l "$INET_ROOT/src/INET" omnetpp.ini
+../src/omnetpp_secure_aodv -u Qtenv -c Case2b_BlackholeDefense \
+  -n "..:$INET_ROOT/src" -l "$INET_ROOT/src/INET" omnetpp.ini
 ```
 
 打开 Qtenv 后点 Run 录屏约 90 秒，重点录到 **t=0～12s 走上方 `N1→N2` → t=12s `N1` 开始丢包 → 约 t=14s 探测超时屏蔽 `N1` 切到下方 `N3→N4` 恢复通信**。

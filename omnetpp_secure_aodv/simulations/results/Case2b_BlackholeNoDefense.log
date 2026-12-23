@@ -1,0 +1,190 @@
+OMNeT++ Discrete Event Simulation  (C) 1992-2025 Andras Varga, OpenSim Ltd.
+Version: 6.2.0, build: 250714-83e173e93a, edition: Academic Public License -- NOT FOR COMMERCIAL USE
+See the license for distribution terms and warranty disclaimer
+
+Setting up Cmdenv...
+
+Loading NED files from ..:  5
+Loading NED files from G:/workbuddy-ai/2026-09-29-08-10-27/manet-lab/tools/inet4.5/src:  1187
+
+Preparing for running configuration Case2b_BlackholeNoDefense, run #0...
+Assigned runID=Case2b_BlackholeNoDefense-0-20261223-19:32:19-74728
+Setting up network "secureaodv.simulations.WorkshopCorridor"...
+Initializing...
+
+Running simulation...
+[WARN]	Can't forward the RREQ because of its small (<= 1) TTL: 0 or the AODV reboot has not completed yet
+[WARN]	The same packet has arrived within PATH_DISCOVERY_TIME= 5.6. Discarding it
+[WARN]	The same packet has arrived within PATH_DISCOVERY_TIME= 5.6. Discarding it
+[WARN]	The same packet has arrived within PATH_DISCOVERY_TIME= 5.6. Discarding it
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=0 ttl=30 time=334.950463534 msec (ping0-reply)
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=1 ttl=30 time=2.561187622 msec (ping1-reply)
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=2 ttl=30 time=3.160459054 msec (ping2-reply)
+[INFO]	[SIM t=4.003815527844] [EdgeProbeApp] ProbeAck seq=1 via nextHop=10.0.0.2 rtt=3.81553ms actualN5Seq=1
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=3 ttl=30 time=2.521187622 msec (ping3-reply)
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=4 ttl=30 time=3.432375244 msec (ping4-reply)
+[INFO]	[SIM t=5.004212410266] [EdgeProbeApp] ProbeAck seq=2 via nextHop=10.0.0.2 rtt=4.21241ms actualN5Seq=1
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=5 ttl=30 time=2.641187622 msec (ping5-reply)
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=6 ttl=30 time=3.320207624 msec (ping6-reply)
+[INFO]	[SIM t=6.004571360224] [EdgeProbeApp] ProbeAck seq=3 via nextHop=10.0.0.2 rtt=4.57136ms actualN5Seq=1
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=7 ttl=30 time=2.561187622 msec (ping7-reply)
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=8 ttl=30 time=2.445222644 msec (ping8-reply)
+[INFO]	[SIM t=7.004536410266] [EdgeProbeApp] ProbeAck seq=4 via nextHop=10.0.0.2 rtt=4.53641ms actualN5Seq=1
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=9 ttl=30 time=2.301187622 msec (ping9-reply)
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=10 ttl=30 time=3.452375244 msec (ping10-reply)
+[INFO]	[SIM t=8.004107444034] [EdgeProbeApp] ProbeAck seq=5 via nextHop=10.0.0.2 rtt=4.10744ms actualN5Seq=1
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=11 ttl=30 time=2.761187622 msec (ping11-reply)
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=12 ttl=30 time=3.276375244 msec (ping12-reply)
+[INFO]	[SIM t=9.004291444034] [EdgeProbeApp] ProbeAck seq=6 via nextHop=10.0.0.2 rtt=4.29144ms actualN5Seq=1
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=13 ttl=30 time=1.941187622 msec (ping13-reply)
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=14 ttl=30 time=2.360291434 msec (ping14-reply)
+[INFO]	[SIM t=10.004291444034] [EdgeProbeApp] ProbeAck seq=7 via nextHop=10.0.0.2 rtt=4.29144ms actualN5Seq=1
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=15 ttl=30 time=2.481187622 msec (ping15-reply)
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=16 ttl=30 time=4.304291434 msec (ping16-reply)
+[INFO]	[SIM t=11.005212375244] [EdgeProbeApp] ProbeAck seq=8 via nextHop=10.0.0.2 rtt=5.21238ms actualN5Seq=1
+WorkshopCorridor.n0.app[0]: reply of 56 bytes from 10.0.0.6 icmp_seq=17 ttl=30 time=1.921187622 msec (ping17-reply)
+[WARN]	[SIM t=12.000072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=12.000232052533] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=12.500072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=12.8] [EdgeProbeApp] Probe seq=9 timed out via nextHop=10.0.0.2 (1/2)
+[WARN]	[SIM t=13.000072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=13.000352052533] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=13.500072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=13.8] [EdgeProbeApp] Probe seq=10 timed out via nextHop=10.0.0.2 (2/2)
+[WARN]	[SIM t=14.000072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=14.000432052533] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=14.500072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=14.8] [EdgeProbeApp] Probe seq=11 timed out via nextHop=10.0.0.2 (3/2)
+[WARN]	[SIM t=15.000072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=15.000792052533] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=15.500072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=15.8] [EdgeProbeApp] Probe seq=12 timed out via nextHop=10.0.0.2 (4/2)
+[WARN]	[SIM t=16.000072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=16.000832052533] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=16.500072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=16.8] [EdgeProbeApp] Probe seq=13 timed out via nextHop=10.0.0.2 (5/2)
+[WARN]	[SIM t=17.000072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=17.000272052533] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=17.500072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=17.8] [EdgeProbeApp] Probe seq=14 timed out via nextHop=10.0.0.2 (6/2)
+[WARN]	[SIM t=18.000072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=18.000272052533] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=18.500072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=18.8] [EdgeProbeApp] Probe seq=15 timed out via nextHop=10.0.0.2 (7/2)
+[WARN]	[SIM t=19.000072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=19.000552052533] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=19.500072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=19.8] [EdgeProbeApp] Probe seq=16 timed out via nextHop=10.0.0.2 (8/2)
+[WARN]	[SIM t=20.000072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=20.000612052533] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=20.500072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=20.8] [EdgeProbeApp] Probe seq=17 timed out via nextHop=10.0.0.2 (9/2)
+[WARN]	[SIM t=21.000072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=21.000752052533] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=21.500072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=21.8] [EdgeProbeApp] Probe seq=18 timed out via nextHop=10.0.0.2 (10/2)
+[WARN]	[SIM t=22.000072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=22.000632052533] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=22.500072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=22.8] [EdgeProbeApp] Probe seq=19 timed out via nextHop=10.0.0.2 (11/2)
+[WARN]	[SIM t=23.000072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=23.000812052533] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=23.500072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=23.8] [EdgeProbeApp] Probe seq=20 timed out via nextHop=10.0.0.2 (12/2)
+[WARN]	[SIM t=24.000072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=24.000312052533] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=24.500072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=24.8] [EdgeProbeApp] Probe seq=21 timed out via nextHop=10.0.0.2 (13/2)
+[WARN]	[SIM t=25.000072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=25.000452052533] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=25.500072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=25.8] [EdgeProbeApp] Probe seq=22 timed out via nextHop=10.0.0.2 (14/2)
+[WARN]	[SIM t=26.000072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=26.000492052533] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=26.500072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=26.8] [EdgeProbeApp] Probe seq=23 timed out via nextHop=10.0.0.2 (15/2)
+[WARN]	[SIM t=27.000072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=27.000452052533] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=27.500072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=27.8] [EdgeProbeApp] Probe seq=24 timed out via nextHop=10.0.0.2 (16/2)
+[WARN]	[SIM t=28.000072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=28.000712052533] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=28.500072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=28.8] [EdgeProbeApp] Probe seq=25 timed out via nextHop=10.0.0.2 (17/2)
+[WARN]	[SIM t=29.000072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=29.000512052533] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=29.500072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=29.8] [EdgeProbeApp] Probe seq=26 timed out via nextHop=10.0.0.2 (18/2)
+[WARN]	[SIM t=30.000072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=30.000792052533] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=30.500072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=30.8] [EdgeProbeApp] Probe seq=27 timed out via nextHop=10.0.0.2 (19/2)
+[WARN]	[SIM t=31.000072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=31.000652052533] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=31.500072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=31.8] [EdgeProbeApp] Probe seq=28 timed out via nextHop=10.0.0.2 (20/2)
+[WARN]	[SIM t=32.000072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=32.000252052533] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=32.500072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=32.8] [EdgeProbeApp] Probe seq=29 timed out via nextHop=10.0.0.2 (21/2)
+[WARN]	[SIM t=33.000072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=33.000312052533] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=33.500072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=33.8] [EdgeProbeApp] Probe seq=30 timed out via nextHop=10.0.0.2 (22/2)
+[WARN]	[SIM t=34.000072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=34.000732052533] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=34.500072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=34.8] [EdgeProbeApp] Probe seq=31 timed out via nextHop=10.0.0.2 (23/2)
+[WARN]	[SIM t=35.000072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=35.000852052533] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=35.500072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=35.8] [EdgeProbeApp] Probe seq=32 timed out via nextHop=10.0.0.2 (24/2)
+[WARN]	[SIM t=36.000072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=36.000712052533] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=36.500072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=36.8] [EdgeProbeApp] Probe seq=33 timed out via nextHop=10.0.0.2 (25/2)
+[WARN]	[SIM t=37.000072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=37.000412052533] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=37.500072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=37.8] [EdgeProbeApp] Probe seq=34 timed out via nextHop=10.0.0.2 (26/2)
+[WARN]	[SIM t=38.000072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=38.000672052533] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=38.500072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=38.8] [EdgeProbeApp] Probe seq=35 timed out via nextHop=10.0.0.2 (27/2)
+[WARN]	[SIM t=39.000072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=39.000352052533] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=39.500072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=39.8] [EdgeProbeApp] Probe seq=36 timed out via nextHop=10.0.0.2 (28/2)
+[WARN]	[SIM t=40.000072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=40.000732052533] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=40.500072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=40.8] [EdgeProbeApp] Probe seq=37 timed out via nextHop=10.0.0.2 (29/2)
+[WARN]	[SIM t=41.000072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=41.000672052533] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=41.500072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=41.8] [EdgeProbeApp] Probe seq=38 timed out via nextHop=10.0.0.2 (30/2)
+[WARN]	[SIM t=42.000072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=42.000812052533] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=42.500072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=42.8] [EdgeProbeApp] Probe seq=39 timed out via nextHop=10.0.0.2 (31/2)
+[WARN]	[SIM t=43.000072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=43.000592052533] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=43.500072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=43.8] [EdgeProbeApp] Probe seq=40 timed out via nextHop=10.0.0.2 (32/2)
+[WARN]	[SIM t=44.000072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=44.000432052533] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=44.500072017511] [AodvSecurityGuard] Blackhole node dropping forwarded data packet to 10.0.0.6
+[WARN]	[SIM t=44.8] [EdgeProbeApp] Probe seq=41 timed out via nextHop=10.0.0.2 (33/2)
+
+<!> Simulation time limit reached -- at t=45s, event #12299
+
+Calling finish() at end of Run #0...
+--------------------------------------------------------
+	WorkshopCorridor.n0.app[0]
+--------------------------------------------------------
+sent: 84   received: 18   loss rate (%): 78.5714
+round-trip min/avg/max (ms): 1.92119/21.244/334.95
+stddev (ms): 78.2931   variance:0.00612981
+--------------------------------------------------------
+
+End.

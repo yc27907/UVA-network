@@ -75,7 +75,7 @@ def parse_results_dir(results_dir: str) -> list[dict]:
 
         for mod, kv in metrics.items():
             if mod.endswith(".n0.app[0]"):
-                ping_tx = kv.get("pingTxSeq:last", kv.get("pingTx:count", 0.0))
+                ping_tx = kv.get("pingTxSeq:count", 0.0)
                 ping_rx = kv.get("pingRxSeq:count", kv.get("rtt:count", 0.0))
             if mod.endswith(".secGuard"):
                 hmac_pass += kv.get("rrepHmacPassed:count", 0.0)
@@ -89,26 +89,39 @@ def parse_results_dir(results_dir: str) -> list[dict]:
                 switches = kv.get("routeSwitchTriggered:count", 0.0)
                 verify_disproved = kv.get("verifyDisproved:count", 0.0)
 
-        # Fallback: compute PingRx and post-attack (t >= 14 s) PingRx from .vec RTT series
+        # Match replies to the send window by sequence, not arrival time.
+        sent, received = {}, {}
+        acks = []
         rtt_points: list[tuple[float, float]] = []
         switch_times: list[float] = []
         next_hop_series: list[tuple[float, int]] = []
         for (mod, name), pts in vecs.items():
-            if mod.endswith(".n0.app[0]") and "rtt" in name:
+            if mod.endswith(".n0.app[0]") and name == "pingTxSeq:vector":
+                sent = {int(v): t for t, v in pts}
+            elif mod.endswith(".n0.app[0]") and name == "pingRxSeq:vector":
+                received = {int(v): t for t, v in pts}
+            elif mod.endswith(".n0.edgeProbe") and name == "probeAcked:vector":
+                acks = [t for t, _ in pts]
+            elif mod.endswith(".n0.app[0]") and name == "rtt:vector":
                 rtt_points = pts
             elif mod.endswith(".n0.edgeProbe") and name.startswith("routeSwitchTriggered"):
                 switch_times = [round(t, 2) for t, _ in pts]
             elif mod.endswith(".n0.edgeProbe") and name.startswith("activeNextHopId"):
                 next_hop_series = [(round(t, 2), int(v)) for t, v in pts]
 
-        if ping_rx == 0.0 and rtt_points:
-            ping_rx = float(len(rtt_points))
-
-        # Expected ping tx in [14s, 45s] at 0.5s interval (~62 packets)
-        post_attack_rx = sum(1 for t, _ in rtt_points if t >= 14.0)
-        expected_post_tx = 62.0
-        post_attack_pdr = min(100.0, post_attack_rx / expected_post_tx * 100.0) if rtt_points else 0.0
-        overall_pdr = (ping_rx / ping_tx * 100.0) if ping_tx > 0 else 0.0
+        if not sent or len(sent) != ping_tx or len(received) != ping_rx or received.keys() - sent.keys():
+            raise ValueError(f"{cfg}: missing or inconsistent Ping scalar/vector pairs")
+        if len(rtt_points) != ping_rx or len(acks) != probe_ack or not next_hop_series:
+            raise ValueError(f"{cfg}: incomplete RTT or probe vectors")
+        post = {seq for seq, t in sent.items() if t >= 14}
+        if not post:
+            raise ValueError(f"{cfg}: empty post-14s observation window")
+        post_attack_rx = len(post & received.keys())
+        post_attack_pdr = post_attack_rx / len(post) * 100
+        overall_pdr = ping_rx / ping_tx * 100
+        switch = switch_times[0] if switch_times else None
+        first_ack = next((t for t in acks if switch is not None and t > switch), None)
+        first_ping = min((t for t in received.values() if switch is not None and t > switch), default=None)
 
         rows.append(
             {
@@ -116,7 +129,10 @@ def parse_results_dir(results_dir: str) -> list[dict]:
                 "ping_rx": int(ping_rx),
                 "ping_tx": int(ping_tx),
                 "pdr_pct": round(overall_pdr, 1),
-                "post_attack_rx": int(post_attack_rx),
+                "post_attack_rx": post_attack_rx,
+                "post_attack_tx": len(post),
+                "first_ack_after_switch_s": first_ack,
+                "first_ping_after_switch_s": first_ping,
                 "post_attack_pdr_pct": round(post_attack_pdr, 1),
                 "rrep_hmac_passed": int(hmac_pass),
                 "rrep_hmac_dropped": int(hmac_drop),
@@ -139,7 +155,7 @@ def summarize_results(results_dir: str) -> None:
     rows = parse_results_dir(results_dir)
     if not rows:
         print(f"No .sca files found in {results_dir}. Run ./run_all_cases.sh first.")
-        return
+        raise SystemExit(1)
 
     print(
         f"{'Config':<28} {'PingRx/Tx':>10} {'PDR':>7} {'Post14s':>8} "
@@ -162,16 +178,22 @@ def summarize_results(results_dir: str) -> None:
     try:
         import matplotlib.pyplot as plt
 
-        # 1. Monochrome PDR comparison bar chart
-        labels = [r["config"] for r in rows]
+        # 1. PDR comparison bar chart
+        labels = [r["config"].replace("Case2b_Blackhole", "2b: ").replace("_", ": ") for r in rows]
         pdrs = [r["pdr_pct"] for r in rows]
         fig, ax = plt.subplots(figsize=(8.4, 4.2), dpi=150)
-        bars = ax.bar(labels, pdrs, color="#FFFFFF", edgecolor="#000000", linewidth=1.2, width=0.52)
-        ax.set_ylim(0, 115)
+        x = range(len(rows))
+        bars = ax.bar([i-.19 for i in x], pdrs, color="#17365d", width=.38, label="Full run")
+        late = ax.bar([i+.19 for i in x], [r["post_attack_pdr_pct"] for r in rows],
+                      color="#109584", width=.38, label="Sent from 14 s")
+        ax.set_xticks(list(x), labels)
+        ax.legend(loc="upper center", ncol=2, frameon=False)
+        ax.set_ylim(0, 127)
         ax.set_ylabel("End-to-End Ping PDR (%)")
         ax.set_title("OMNeT++ 6.2.0 / INET 4.5.4 Dual-Corridor AODV Defense Comparison")
         ax.grid(axis="y", linestyle="--", color="#CCCCCC", alpha=0.7)
-        for bar, val in zip(bars, pdrs):
+        for bar in [*bars, *late]:
+            val = bar.get_height()
             ax.text(bar.get_x() + bar.get_width() / 2.0, val + 2.5, f"{val:.1f}%", ha="center", fontsize=8.5)
         plt.xticks(rotation=16, ha="right", fontsize=8)
         plt.tight_layout()

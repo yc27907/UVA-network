@@ -45,7 +45,7 @@ echo "      Using binary: $BIN"
 
 mkdir -p "$SCRIPT_DIR/simulations/results"
 cd "$SCRIPT_DIR/simulations"
-NED_PATH="$SCRIPT_DIR:$SCRIPT_DIR/src:$INET_ROOT/src"
+NED_PATH="$SCRIPT_DIR:$INET_ROOT/src"
 
 CONFIGS=(
   "Baseline_Clean"
