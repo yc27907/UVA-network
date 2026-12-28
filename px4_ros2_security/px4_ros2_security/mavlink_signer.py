@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import math
 import struct
 import time
 from dataclasses import dataclass
@@ -48,11 +49,18 @@ CRC_EXTRA_MAP = {
     MSG_ID_AUTH_HEARTBEAT: 77,
 }
 
-# Minimum required payload lengths for whitelisted bridge messages
-MIN_PAYLOAD_LEN_MAP = {
+# Exact required payload lengths for whitelisted bridge messages
+EXACT_PAYLOAD_LEN_MAP = {
     MSG_ID_AUTH_HEARTBEAT: 8,
     MSG_ID_SET_POSITION_TARGET_LOCAL_NED: 16,
 }
+# Backward-compatible alias
+MIN_PAYLOAD_LEN_MAP = EXACT_PAYLOAD_LEN_MAP
+
+# Physical corridor bounds for local NED waypoints (prototype workshop bounds)
+MAX_WAYPOINT_XY_M = 500.0
+MIN_WAYPOINT_Z_NED_M = -50.0
+MAX_WAYPOINT_Z_NED_M = 0.0
 
 # MAVLink timestamp epoch: 2015-01-01T00:00:00Z, units = 10 microseconds
 MAVLINK_EPOCH_UNIX = 1420070400.0
@@ -98,14 +106,21 @@ class VerifyResult:
 
 
 def encode_waypoint_payload(x_ned: float, y_ned: float, z_ned: float, max_speed_mps: float = 3.0) -> bytes:
-    """Compact 16-byte waypoint payload carried by MSG_ID_SET_POSITION_TARGET_LOCAL_NED (84)."""
+    """Compact 16-byte waypoint payload carried by MSG_ID_SET_POSITION_TARGET_LOCAL_NED (84).
+
+    Note: The 4th float (max_speed_mps) is a reserved protocol field; SafetyStateMachine
+    enforces state-machine speed caps (3.0 / 1.5 m/s) rather than trusting external speed limits.
+    """
     return struct.pack("<ffff", float(x_ned), float(y_ned), float(z_ned), float(max_speed_mps))
 
 
 def decode_waypoint_payload(payload: bytes) -> tuple[float, float, float, float]:
-    if len(payload) < 16:
-        raise ValueError(f"Waypoint payload too short: {len(payload)} < 16")
-    return struct.unpack("<ffff", payload[:16])
+    if len(payload) != 16:
+        raise ValueError(f"Waypoint payload must be exactly 16 bytes, got {len(payload)}")
+    vals = struct.unpack("<ffff", payload)
+    if not all(math.isfinite(v) for v in vals):
+        raise ValueError(f"Non-finite float in waypoint payload: {vals}")
+    return vals
 
 
 def encode_auth_heartbeat_payload(hb_seq: int, link_status: int = 1) -> bytes:
@@ -114,9 +129,9 @@ def encode_auth_heartbeat_payload(hb_seq: int, link_status: int = 1) -> bytes:
 
 
 def decode_auth_heartbeat_payload(payload: bytes) -> tuple[int, int]:
-    if len(payload) < 8:
-        raise ValueError(f"Heartbeat payload too short: {len(payload)} < 8")
-    return struct.unpack("<II", payload[:8])
+    if len(payload) != 8:
+        raise ValueError(f"Heartbeat payload must be exactly 8 bytes, got {len(payload)}")
+    return struct.unpack("<II", payload)
 
 
 class MavlinkV2Signer:
@@ -223,8 +238,8 @@ class MavlinkV2Verifier:
         if msgid not in self.allowed_msgids:
             return VerifyResult(False, "MSGID_NOT_WHITELISTED")
 
-        min_plen = MIN_PAYLOAD_LEN_MAP.get(msgid, 0)
-        if plen < min_plen:
+        expected_plen = EXACT_PAYLOAD_LEN_MAP.get(msgid)
+        if expected_plen is not None and plen != expected_plen:
             return VerifyResult(False, "BAD_PAYLOAD_LEN")
 
         signed = bool(incompat & MAVLINK_IFLAG_SIGNED)
@@ -265,6 +280,23 @@ class MavlinkV2Verifier:
         last_ts = self._last_ts_by_stream.get(stream_key)
         if last_ts is not None and ts_10us <= last_ts:
             return VerifyResult(False, "REPLAY_OR_STALE_TIMESTAMP")
+
+        # Semantic payload validation before committing monotonic timestamp state
+        if msgid == MSG_ID_SET_POSITION_TARGET_LOCAL_NED:
+            vals = struct.unpack("<ffff", payload)
+            x_ned, y_ned, z_ned, _ = vals
+            if (
+                not all(math.isfinite(v) for v in vals)
+                or abs(x_ned) > MAX_WAYPOINT_XY_M
+                or abs(y_ned) > MAX_WAYPOINT_XY_M
+                or z_ned < MIN_WAYPOINT_Z_NED_M
+                or z_ned > MAX_WAYPOINT_Z_NED_M
+            ):
+                return VerifyResult(False, "BAD_PAYLOAD_VALUE")
+        elif msgid == MSG_ID_AUTH_HEARTBEAT:
+            _, link_status = struct.unpack("<II", payload)
+            if link_status not in (0, 1, 2):
+                return VerifyResult(False, "BAD_PAYLOAD_VALUE")
 
         self._last_ts_by_stream[stream_key] = ts_10us
         parsed = ParsedMavlinkFrame(

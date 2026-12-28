@@ -114,7 +114,9 @@ class SafetyStateMachineNode(Node):
         self.armed = False
         self.nav_state = 0
         self.setpoint_ticks = 0
-        self.land_cmd_sent = False
+        self._loop_ticks = 0
+        self._land_retry_ticks = 0
+        self._land_cmds_sent = 0
         self.prev_state = self.sm.state
         self.t0 = time.monotonic()
 
@@ -203,11 +205,28 @@ class SafetyStateMachineNode(Node):
         cmd.from_external = True
         self.cmd_pub.publish(cmd)
 
+    def _publish_state(self, now_s: float, out, horiz_v: float) -> None:
+        s_msg = String()
+        s_msg.data = json.dumps(
+            {
+                "t_s": round(now_s, 2),
+                "state": out.state.value,
+                "latched": out.latched,
+                "speed_limit_mps": out.speed_limit_mps,
+                "horiz_speed_mps": round(horiz_v, 3),
+                "pos_ned": [round(v, 3) for v in self.current_pos],
+                "reject_total": self.sm.total_reject_count,
+            }
+        )
+        self.state_pub.publish(s_msg)
+
     def _control_loop(self) -> None:
         now_s = self._now_s()
         out = self.sm.step(now_s, self.dt_s, self.current_pos, self.current_vel)
+        horiz_v = math.hypot(self.current_vel[0], self.current_vel[1])
+        state_changed = out.state != self.prev_state
 
-        if out.state != self.prev_state:
+        if state_changed:
             self.get_logger().warn(
                 f"[STATE CHANGE] {self.prev_state.value} -> {out.state.value} "
                 f"(reason={self.sm.last_transition_reason}, latched={out.latched})"
@@ -215,12 +234,19 @@ class SafetyStateMachineNode(Node):
             self.prev_state = out.state
 
         if out.request_land:
-            if not self.land_cmd_sent:
+            # Retry VEHICLE_CMD_NAV_LAND at 1 Hz (up to 5 attempts) while armed
+            if self._land_cmds_sent == 0 or (
+                self.armed and self._land_cmds_sent < 5 and self._land_retry_ticks >= 20
+            ):
+                self._land_cmds_sent += 1
+                self._land_retry_ticks = 0
                 self.get_logger().warn(
-                    f"[ISOLATED_RETURN] Reached home XY={self.sm.home_xy}; sending VEHICLE_CMD_NAV_LAND"
+                    f"[ISOLATED_RETURN] Reached home XY={self.sm.home_xy}; "
+                    f"sending VEHICLE_CMD_NAV_LAND (attempt {self._land_cmds_sent}/5)"
                 )
                 self._send_vehicle_command(VehicleCommand.VEHICLE_CMD_NAV_LAND)
-                self.land_cmd_sent = True
+            else:
+                self._land_retry_ticks += 1
         else:
             # Stream OffboardControlMode + velocity-clamped TrajectorySetpoint at 20 Hz
             ocm = OffboardControlMode()
@@ -247,13 +273,12 @@ class SafetyStateMachineNode(Node):
             sp.yaw = 0.0
             self.traj_pub.publish(sp)
 
-            if self.auto_arm_and_offboard and self.pos_valid:
+            if self.auto_arm_and_offboard and self.pos_valid and self.sm.heartbeat_age_s(now_s) is not None:
                 if self.setpoint_ticks == 30:  # ~1.5 s warmup before Offboard + Arm
                     self._send_vehicle_command(VehicleCommand.VEHICLE_CMD_DO_SET_MODE, 1.0, 6.0)
                     self._send_vehicle_command(VehicleCommand.VEHICLE_CMD_COMPONENT_ARM_DISARM, 1.0)
                 self.setpoint_ticks += 1
 
-        horiz_v = math.hypot(self.current_vel[0], self.current_vel[1])
         self._csv_writer.writerow(
             [
                 f"{now_s:.3f}",
@@ -272,19 +297,9 @@ class SafetyStateMachineNode(Node):
             ]
         )
 
-        if self.setpoint_ticks % 4 == 0:
-            s_msg = String()
-            s_msg.data = json.dumps(
-                {
-                    "t_s": round(now_s, 2),
-                    "state": out.state.value,
-                    "latched": out.latched,
-                    "speed_limit_mps": out.speed_limit_mps,
-                    "horiz_speed_mps": round(horiz_v, 3),
-                    "reject_total": self.sm.total_reject_count,
-                }
-            )
-            self.state_pub.publish(s_msg)
+        if state_changed or self._loop_ticks % 4 == 0:
+            self._publish_state(now_s, out, horiz_v)
+        self._loop_ticks += 1
 
     def destroy_node(self) -> None:
         try:

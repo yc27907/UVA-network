@@ -144,6 +144,39 @@ class TestMavlinkV2Signing(unittest.TestCase):
         )
         self.assertTrue(fresh_verifier.verify(newer_valid).ok)
 
+    def test_non_finite_oversized_and_invalid_status_rejected(self) -> None:
+        raw_nan = self.signer.build_frame(
+            MSG_ID_SET_POSITION_TARGET_LOCAL_NED,
+            encode_waypoint_payload(float("nan"), 0.0, -2.5),
+            signed=True,
+            timestamp_10us=500000,
+        )
+        self.assertEqual(self.verifier.verify(raw_nan).reason, "BAD_PAYLOAD_VALUE")
+
+        raw_inf = self.signer.build_frame(
+            MSG_ID_SET_POSITION_TARGET_LOCAL_NED,
+            encode_waypoint_payload(float("inf"), 0.0, -2.5),
+            signed=True,
+            timestamp_10us=500010,
+        )
+        self.assertEqual(self.verifier.verify(raw_inf).reason, "BAD_PAYLOAD_VALUE")
+
+        raw_oversized = self.signer.build_frame(
+            MSG_ID_SET_POSITION_TARGET_LOCAL_NED,
+            encode_waypoint_payload(10.0, 0.0, -2.5) + b"\x00\x00\x00\x00",
+            signed=True,
+            timestamp_10us=500020,
+        )
+        self.assertEqual(self.verifier.verify(raw_oversized).reason, "BAD_PAYLOAD_LEN")
+
+        raw_bad_status = self.signer.build_frame(
+            MSG_ID_AUTH_HEARTBEAT,
+            encode_auth_heartbeat_payload(11, 9),
+            signed=True,
+            timestamp_10us=500030,
+        )
+        self.assertEqual(self.verifier.verify(raw_bad_status).reason, "BAD_PAYLOAD_VALUE")
+
 
 class TestSafetyStateMachine(unittest.TestCase):
     def test_case4_alert_speed_cap_and_clean_recovery(self) -> None:
@@ -205,6 +238,28 @@ class TestSafetyStateMachine(unittest.TestCase):
         self.assertTrue(sm.reset_after_disarm(landed=True, armed=False))
         self.assertEqual(sm.state, SafetyState.NORMAL)
         self.assertFalse(sm.latched)
+
+    def test_timeout_race_before_heartbeat_and_no_unconfirmed_waypoint(self) -> None:
+        sm = SafetyStateMachine(SafetyConfig(), home_ned=(0.0, 0.0, 0.0))
+        # Must reject external waypoints before first authenticated heartbeat is established
+        self.assertFalse(sm.on_verified_waypoint(1.0, 20.0, 0.0, -2.5))
+        self.assertTrue(sm.on_auth_heartbeat(5.0))
+        self.assertTrue(sm.on_verified_waypoint(5.5, 20.0, 0.0, -2.5))
+
+        # At t=10.0 s (>= 5.0 s elapsed), heartbeat arriving BEFORE step() MUST still trigger latch
+        self.assertFalse(sm.on_auth_heartbeat(10.0))
+        self.assertEqual(sm.state, SafetyState.ISOLATED_RETURN)
+        self.assertTrue(sm.latched)
+
+    def test_reset_after_disarm_rejected_when_unlatched_or_airborne(self) -> None:
+        sm = SafetyStateMachine(SafetyConfig(), home_ned=(0.0, 0.0, 0.0))
+        sm.on_auth_heartbeat(0.0)
+        sm.on_route_switch(1.0)
+        self.assertEqual(sm.state, SafetyState.ALERT)
+        # Unlatched ALERT must NOT allow reset_after_disarm to succeed
+        self.assertFalse(sm.reset_after_disarm(landed=False, armed=True))
+        self.assertFalse(sm.reset_after_disarm(landed=True, armed=False))
+        self.assertEqual(sm.state, SafetyState.ALERT)
 
     def test_mock_closed_loop_end_to_end(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:

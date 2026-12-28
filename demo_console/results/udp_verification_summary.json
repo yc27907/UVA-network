@@ -1,0 +1,470 @@
+{
+  "suite": "demo_console real-UDP control & safety verification",
+  "batch_utc": "2026-12-28T07:13:09Z",
+  "transport": "AF_INET/SOCK_DGRAM loopback (127.0.0.1)",
+  "clock_model": "discrete_20hz_logic_time_not_wall_clock",
+  "plant_model": "first_order_kinematic_local_udp",
+  "disclosure": "Uses real OS UDP sockets, byte-accurate MAVLink v2 13 B native signing, and SafetyStateMachine identical to demo_console/live_runtime.py; flight dynamics are a first-order kinematic model stepped at discrete 20 Hz logic time (NOT PX4 SITL Gazebo flight).",
+  "dt_s": 0.05,
+  "scenarios": [
+    {
+      "scenario": "Baseline_Clean_UDP",
+      "duration_s": 18.0,
+      "udp_sent": 19,
+      "udp_received": 19,
+      "ok_packets": 19,
+      "reject_total": 0,
+      "reject_by_reason": {},
+      "accepted_waypoints": 1,
+      "transitions": [],
+      "max_horiz_speed_mps": 3.0,
+      "final_pos_ned": [
+        30.0,
+        0.0,
+        -2.5
+      ],
+      "target_error_m": 0.0,
+      "csv": "Baseline_Clean_UDP.csv",
+      "checks": [
+        {
+          "name": "no_state_transitions",
+          "ok": true,
+          "expected": "0",
+          "actual": 0
+        },
+        {
+          "name": "zero_rejects",
+          "ok": true,
+          "expected": "0",
+          "actual": 0
+        },
+        {
+          "name": "max_speed_within_cap",
+          "ok": true,
+          "expected": "<= 3.001 m/s",
+          "actual": 3.0
+        },
+        {
+          "name": "arrival_error",
+          "ok": true,
+          "expected": "<= 0.5 m",
+          "actual": 0.0001
+        },
+        {
+          "name": "per_tick_udp_exact",
+          "ok": true,
+          "expected": "rx==tx & mismatches==0",
+          "actual": "rx=19, tx=19, mismatches=0"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "scenario": "Case3_SpoofAndReplay_UDP",
+      "duration_s": 14.0,
+      "udp_sent": 18,
+      "udp_received": 18,
+      "ok_packets": 15,
+      "reject_total": 3,
+      "reject_by_reason": {
+        "UNSIGNED_FRAME": 1,
+        "BAD_SIGNATURE": 1,
+        "REPLAY_OR_STALE_TIMESTAMP": 1
+      },
+      "accepted_waypoints": 1,
+      "transitions": [],
+      "max_horiz_speed_mps": 3.0,
+      "final_pos_ned": [
+        18.0,
+        0.0,
+        -2.5
+      ],
+      "active_target_ned": [
+        18.0,
+        0.0,
+        -2.5
+      ],
+      "target_error_m": 0.0,
+      "csv": "Case3_SpoofAndReplay_UDP.csv",
+      "checks": [
+        {
+          "name": "three_canonical_rejects",
+          "ok": true,
+          "expected": "{'UNSIGNED_FRAME': 1, 'BAD_SIGNATURE': 1, 'REPLAY_OR_STALE_TIMESTAMP': 1}",
+          "actual": {
+            "UNSIGNED_FRAME": 1,
+            "BAD_SIGNATURE": 1,
+            "REPLAY_OR_STALE_TIMESTAMP": 1
+          }
+        },
+        {
+          "name": "remains_normal",
+          "ok": true,
+          "expected": "0 transitions",
+          "actual": 0
+        },
+        {
+          "name": "target_unchanged",
+          "ok": true,
+          "expected": "(18.0, 0.0, -2.5)",
+          "actual": [
+            18.0,
+            0.0,
+            -2.5
+          ]
+        },
+        {
+          "name": "arrival_error",
+          "ok": true,
+          "expected": "<= 0.5 m",
+          "actual": 0.0001
+        },
+        {
+          "name": "per_tick_udp_exact",
+          "ok": true,
+          "expected": "rx==tx & mismatches==0",
+          "actual": "rx=18, tx=18, mismatches=0"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "scenario": "Case4_AlertSpeedLimit_UDP",
+      "duration_s": 22.0,
+      "udp_sent": 27,
+      "udp_received": 27,
+      "ok_packets": 24,
+      "reject_total": 3,
+      "reject_by_reason": {
+        "BAD_SIGNATURE": 3
+      },
+      "transitions": [
+        {
+          "t_s": 6.0,
+          "from": "NORMAL",
+          "to": "ALERT",
+          "reason": "REJECT_BURST(BAD_SIGNATURE)"
+        },
+        {
+          "t_s": 11.05,
+          "from": "ALERT",
+          "to": "NORMAL",
+          "reason": "CLEAN_RECOVERY"
+        }
+      ],
+      "alert_entry_s": 6.0,
+      "recovery_s": 11.05,
+      "ignored_wp_at_8s": true,
+      "settled_alert_max_speed_mps": 1.5,
+      "post_recovery_max_speed_mps": 3.0,
+      "final_pos_ned": [
+        49.961,
+        0.0,
+        -2.5
+      ],
+      "csv": "Case4_AlertSpeedLimit_UDP.csv",
+      "checks": [
+        {
+          "name": "alert_entry_6s",
+          "ok": true,
+          "expected": "6.00 s",
+          "actual": 6.0
+        },
+        {
+          "name": "recovery_11_05s",
+          "ok": true,
+          "expected": "11.05 s",
+          "actual": 11.05
+        },
+        {
+          "name": "ignored_wp_at_8s",
+          "ok": true,
+          "expected": "True",
+          "actual": true
+        },
+        {
+          "name": "settled_alert_speed",
+          "ok": true,
+          "expected": "<= 1.501 m/s (t>=7.8s)",
+          "actual": 1.5
+        },
+        {
+          "name": "post_recovery_reaccel",
+          "ok": true,
+          "expected": "> 2.50 m/s",
+          "actual": 3.0
+        },
+        {
+          "name": "per_tick_udp_exact",
+          "ok": true,
+          "expected": "rx==tx & mismatches==0",
+          "actual": "rx=27, tx=27, mismatches=0"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "scenario": "Case4b_RouteSwitchAlert_UDP",
+      "duration_s": 15.0,
+      "udp_sent": 16,
+      "udp_received": 16,
+      "ok_packets": 16,
+      "reject_total": 0,
+      "transitions": [
+        {
+          "t_s": 5.0,
+          "from": "NORMAL",
+          "to": "ALERT",
+          "reason": "ROUTE_SWITCH"
+        },
+        {
+          "t_s": 10.0,
+          "from": "ALERT",
+          "to": "NORMAL",
+          "reason": "CLEAN_RECOVERY"
+        }
+      ],
+      "alert_entry_s": 5.0,
+      "recovery_s": 10.0,
+      "settled_alert_max_speed_mps": 1.5,
+      "final_pos_ned": [
+        34.2,
+        0.0,
+        -2.5
+      ],
+      "csv": "Case4b_RouteSwitchAlert_UDP.csv",
+      "checks": [
+        {
+          "name": "alert_entry_5s",
+          "ok": true,
+          "expected": "5.00 s",
+          "actual": 5.0
+        },
+        {
+          "name": "recovery_10s",
+          "ok": true,
+          "expected": "10.00 s",
+          "actual": 10.0
+        },
+        {
+          "name": "settled_alert_speed",
+          "ok": true,
+          "expected": "<= 1.501 m/s (t>=6.8s)",
+          "actual": 1.5
+        },
+        {
+          "name": "per_tick_udp_exact",
+          "ok": true,
+          "expected": "rx==tx & mismatches==0",
+          "actual": "rx=16, tx=16, mismatches=0"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "scenario": "Case5_IsolatedReturnLatch_UDP",
+      "duration_s": 32.0,
+      "udp_sent": 27,
+      "udp_received": 27,
+      "ok_packets": 27,
+      "reject_total": 0,
+      "transitions": [
+        {
+          "t_s": 10.0,
+          "from": "NORMAL",
+          "to": "ISOLATED_RETURN",
+          "reason": "AUTH_HEARTBEAT_TIMEOUT"
+        }
+      ],
+      "latch_entry_s": 10.0,
+      "pre_latch_pos_x_m": 24.7,
+      "latch_pos_x_m": 24.7,
+      "max_return_alt_dev_m": 0.0,
+      "land_trigger_s": 19.3,
+      "touchdown_s": 22.2,
+      "resumed_hb_ignored_at_13s": true,
+      "late_wp_ignored_at_14s": true,
+      "midflight_reset_blocked_at_15s": true,
+      "post_disarm_reset_allowed": true,
+      "final_pos_ned": [
+        0.159,
+        0.0,
+        0.0
+      ],
+      "final_xy_error_m": 0.159,
+      "landed": true,
+      "armed": false,
+      "csv": "Case5_IsolatedReturnLatch_UDP.csv",
+      "checks": [
+        {
+          "name": "latch_at_10s",
+          "ok": true,
+          "expected": "10.00 s",
+          "actual": 10.0
+        },
+        {
+          "name": "latch_in_agv_corridor",
+          "ok": true,
+          "expected": "> 18.0 m",
+          "actual": 24.6998
+        },
+        {
+          "name": "resumed_hb_ignored",
+          "ok": true,
+          "expected": "True",
+          "actual": true
+        },
+        {
+          "name": "late_wp_ignored",
+          "ok": true,
+          "expected": "True",
+          "actual": true
+        },
+        {
+          "name": "midflight_reset_blocked",
+          "ok": true,
+          "expected": "True",
+          "actual": true
+        },
+        {
+          "name": "constant_return_altitude",
+          "ok": true,
+          "expected": "< 0.01 m",
+          "actual": 0.0
+        },
+        {
+          "name": "landed_and_disarmed",
+          "ok": true,
+          "expected": "landed=True & armed=False",
+          "actual": "landed=True, armed=False"
+        },
+        {
+          "name": "final_xy_error",
+          "ok": true,
+          "expected": "<= 0.5 m",
+          "actual": 0.1593
+        },
+        {
+          "name": "post_disarm_reset_allowed",
+          "ok": true,
+          "expected": "True",
+          "actual": true
+        },
+        {
+          "name": "per_tick_udp_exact",
+          "ok": true,
+          "expected": "rx==tx & mismatches==0",
+          "actual": "rx=27, tx=27, mismatches=0"
+        }
+      ],
+      "pass": true
+    }
+  ],
+  "extended_checks": {
+    "scenario": "Case3_ExtendedChecks_UDP",
+    "udp_sent": 6,
+    "udp_received": 6,
+    "boot_floor_10us": 37837158973060,
+    "checks": [
+      {
+        "display_label": "错误 link_id",
+        "label": "BAD_LINK_ID",
+        "bytes": 41,
+        "ok": false,
+        "reason": "BAD_LINK_ID",
+        "check_pass": true
+      },
+      {
+        "display_label": "过短载荷\n(4 B)",
+        "label": "BAD_PAYLOAD_LEN",
+        "bytes": 29,
+        "ok": false,
+        "reason": "BAD_PAYLOAD_LEN",
+        "check_pass": true
+      },
+      {
+        "display_label": "已签普通心跳\n(msgid=0)",
+        "label": "MSGID_NOT_WHITELISTED",
+        "bytes": 34,
+        "ok": false,
+        "reason": "MSGID_NOT_WHITELISTED",
+        "check_pass": true
+      },
+      {
+        "display_label": "非法 sysid\n(99)",
+        "label": "UNTRUSTED_SYSID",
+        "bytes": 41,
+        "ok": false,
+        "reason": "UNTRUSTED_SYSID",
+        "check_pass": true
+      },
+      {
+        "display_label": "启动前旧戳\n重放",
+        "label": "REPLAY_OR_STALE_TIMESTAMP",
+        "bytes": 41,
+        "ok": false,
+        "reason": "REPLAY_OR_STALE_TIMESTAMP",
+        "check_pass": true
+      },
+      {
+        "display_label": "非有限坐标\n(NaN)",
+        "label": "BAD_PAYLOAD_VALUE",
+        "bytes": 41,
+        "ok": false,
+        "reason": "BAD_PAYLOAD_VALUE",
+        "check_pass": true
+      }
+    ],
+    "assertions": [
+      {
+        "name": "ext_BAD_LINK_ID",
+        "ok": true,
+        "expected": "ok=False, reason=BAD_LINK_ID",
+        "actual": "ok=False, reason=BAD_LINK_ID"
+      },
+      {
+        "name": "ext_BAD_PAYLOAD_LEN",
+        "ok": true,
+        "expected": "ok=False, reason=BAD_PAYLOAD_LEN",
+        "actual": "ok=False, reason=BAD_PAYLOAD_LEN"
+      },
+      {
+        "name": "ext_MSGID_NOT_WHITELISTED",
+        "ok": true,
+        "expected": "ok=False, reason=MSGID_NOT_WHITELISTED",
+        "actual": "ok=False, reason=MSGID_NOT_WHITELISTED"
+      },
+      {
+        "name": "ext_UNTRUSTED_SYSID",
+        "ok": true,
+        "expected": "ok=False, reason=UNTRUSTED_SYSID",
+        "actual": "ok=False, reason=UNTRUSTED_SYSID"
+      },
+      {
+        "name": "ext_REPLAY_OR_STALE_TIMESTAMP",
+        "ok": true,
+        "expected": "ok=False, reason=REPLAY_OR_STALE_TIMESTAMP",
+        "actual": "ok=False, reason=REPLAY_OR_STALE_TIMESTAMP"
+      },
+      {
+        "name": "ext_BAD_PAYLOAD_VALUE",
+        "ok": true,
+        "expected": "ok=False, reason=BAD_PAYLOAD_VALUE",
+        "actual": "ok=False, reason=BAD_PAYLOAD_VALUE"
+      },
+      {
+        "name": "ext_per_tick_udp_exact",
+        "ok": true,
+        "expected": "rx==tx & mismatches==0",
+        "actual": "rx=6, tx=6, mismatches=0"
+      }
+    ],
+    "pass": true
+  },
+  "figures": [
+    "ctrl_case3_interception.png",
+    "ctrl_case4_alert_speed.png",
+    "ctrl_case5_isolated_return.png"
+  ],
+  "all_passed": true
+}

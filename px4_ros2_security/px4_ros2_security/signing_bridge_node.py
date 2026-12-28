@@ -32,6 +32,7 @@ class SigningBridgeNode(Node):
         self.declare_parameter("listen_port", 14555)
         self.declare_parameter("trusted_link_id", 1)
         self.declare_parameter("trusted_sysid", 255)
+        self.declare_parameter("min_timestamp_10us", 0)
         self.declare_parameter(
             "secret_key_hex",
             "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff",
@@ -41,12 +42,14 @@ class SigningBridgeNode(Node):
         port = int(self.get_parameter("listen_port").value)
         trusted_link_id = int(self.get_parameter("trusted_link_id").value)
         trusted_sysid = int(self.get_parameter("trusted_sysid").value)
+        min_timestamp_10us = int(self.get_parameter("min_timestamp_10us").value)
         secret_key = bytes.fromhex(str(self.get_parameter("secret_key_hex").value))
 
         self.verifier = MavlinkV2Verifier(
             secret_key=secret_key,
             trusted_link_id=trusted_link_id,
             trusted_sysid=trusted_sysid,
+            min_timestamp_10us=min_timestamp_10us,
         )
 
         self.wp_pub = self.create_publisher(PointStamped, "/sec/verified_waypoint", 10)

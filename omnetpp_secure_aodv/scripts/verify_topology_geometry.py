@@ -40,15 +40,21 @@ def rx_power_dbm(d_m: float) -> float:
     return TX_POWER_DBM - fspl
 
 
+def require(cond: bool, msg: str) -> None:
+    if not cond:
+        raise SystemExit(f"[FAIL] {msg}")
+
+
 def main() -> None:
     names = list(NODES.keys())
     actual_edges = set()
 
-    print("=== WorkshopCorridor 6-Node Geometry & FreeSpacePathLoss Audit ===")
+    print("=== WorkshopCorridor 6+1 Node Geometry & FreeSpacePathLoss Audit (21 Pairs) ===")
     print(f"Model: Tx={TX_POWER_DBM:.2f} dBm (20 mW), Sensitivity={SENSITIVITY_DBM:.1f} dBm, Range R={EXP1_MEASURED_RANGE_M:.0f} m\n")
     print(f"{'Pair':<10} {'Dist (m)':>10} {'P_rx (dBm)':>12} {'Margin (dB)':>12} {'Link?':>8}")
     print("-" * 58)
 
+    min_non_adj = float("inf")
     for i in range(len(names)):
         for j in range(i + 1, len(names)):
             u, v = names[i], names[j]
@@ -58,19 +64,30 @@ def main() -> None:
             reachable = d <= EXP1_MEASURED_RANGE_M
             if reachable:
                 actual_edges.add((u, v))
+            else:
+                min_non_adj = min(min_non_adj, d)
             print(f"{u}-{v:<7} {d:10.1f} {prx:12.2f} {margin:+12.2f} {'YES' if reachable else 'NO':>8}")
 
-    assert actual_edges == EXPECTED_EDGES, (
-        f"Topology mismatch!\n  Expected: {sorted(EXPECTED_EDGES)}\n  Actual:   {sorted(actual_edges)}"
+    require(
+        actual_edges == EXPECTED_EDGES,
+        f"Topology mismatch!\n  Expected: {sorted(EXPECTED_EDGES)}\n  Actual:   {sorted(actual_edges)}",
     )
 
-    d_n6_n0 = dist(SPOOFER_N6, NODES["N0"])
-    d_n6_n5 = dist(SPOOFER_N6, NODES["N5"])
-    print(f"\nExternal Spoofer N6 -> N0: {d_n6_n0:.1f} m (reachable={d_n6_n0 <= EXP1_MEASURED_RANGE_M})")
-    print(f"External Spoofer N6 -> N5: {d_n6_n5:.1f} m (reachable={d_n6_n5 <= EXP1_MEASURED_RANGE_M})")
-    assert d_n6_n0 <= EXP1_MEASURED_RANGE_M, "N6 must reach N0!"
-    assert d_n6_n5 > EXP1_MEASURED_RANGE_M, "N6 must not reach N5 directly!"
-    print("\n[PASS] Exact dual-corridor adjacency verified: zero cross-hop shortcuts, zero corridor cross-talk.")
+    print("\n--- External Spoofer N6 (220, 680) Physical Reachability (6 Pairs, Case 1 unicasts to N0) ---")
+    n6_reachable = []
+    for name in names:
+        d = dist(SPOOFER_N6, NODES[name])
+        prx = rx_power_dbm(d)
+        margin = prx - SENSITIVITY_DBM
+        ok = d <= EXP1_MEASURED_RANGE_M
+        if ok:
+            n6_reachable.append(name)
+        print(f"N6-{name:<7} {d:10.1f} {prx:12.2f} {margin:+12.2f} {'YES' if ok else 'NO':>8}")
+
+    require("N0" in n6_reachable, "N6 must reach N0!")
+    require("N5" not in n6_reachable, "N6 must not reach N5 directly!")
+    print(f"\n[PASS] 6-node legal dual-corridor adjacency exact (min non-adjacent = {min_non_adj:.1f} m >= 830.0 m);")
+    print(f"       N6 physically reaches {n6_reachable} (cannot reach N5); Case 1 unicasts spoofed RREP to N0.")
 
 
 if __name__ == "__main__":

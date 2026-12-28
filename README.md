@@ -9,8 +9,18 @@
 ├── README.md                              # 项目总览、目录说明与部署路线
 ├── docs/
 │   ├── 00_接口与协议规格说明.md           # 冻结版：两套子系统帧格式、话题、状态机与参数表
-│   ├── 01_需求分析说明书.md               # 配套文档 1（需求规格与 5 项验证用例）
-│   └── 02_概要设计说明书.md               # 配套文档 2（分层架构、模块划分与接口定义）
+│   ├── 01_需求分析说明书.md/.pdf          # 配套文档 1（v1.2，含实测边界与验收判据）
+│   ├── 02_概要设计说明书.md/.pdf          # 配套文档 2（v1.2，双载体架构与钩子设计）
+│   ├── 03_详细设计说明书.md/.pdf          # 配套文档 3（v1.1，字节布局、12 级验签与实测汇总）
+│   ├── 04_用户使用手册.md/.pdf            # 配套文档 4（v1.1，自检、控制台、OMNeT++ 与部署手册）
+│   ├── 詹笙平_网络层汇报稿.md/.docx/.pdf  # 第 1 棒答辩材料
+│   └── 答辩讲稿与5分钟演示清单_于彤_李昊东.md/.pdf  # 第 2、3 棒逐字稿与现场演示流程
+├── scripts/
+│   ├── build_final_report.py              # 期末考查总结报告 PDF 生成脚本（支持 macOS/Windows 与 --sig-dir / --require-signatures）
+│   ├── build_docs_pdf.py                  # 配套工程文档 A4 三线表 PDF 导出脚本（支持 macOS/Windows）
+│   ├── build_defense_ppt.py               # 12 页 10 分钟三人接力答辩 PPT 生成脚本
+│   └── defense_slides.html                # 自包含 1920×1080 答辩演示稿（Chrome CDP 双画布预检通过）
+├── deliverables/                          # 组内协作终稿整理目录（期末考查报告 PDF + 12.29 答辩 PPT/PDF，供组内审阅与嵌入签名）
 ├── omnetpp_secure_aodv/                   # 子系统 1：OMNeT++ 6.2.0 / INET 4.5.4 工程
 │   ├── Makefile                           # opp_makemake / INET 4.5.4 构建脚本
 │   ├── package.ned
@@ -41,11 +51,13 @@
 │   │   └── mock_flight_sim.py             # 无 Gazebo/ROS 2 本地闭环自测（含干净基线与用例 3/4/5）
 │   ├── launch/workshop_security.launch.py # ROS 2 一键启动文件
 │   ├── scripts/analyze_px4_results.py     # 解析日志 CSV 绘制速度与三维折返轨迹图
-│   ├── tests/test_security_core.py        # 自动化单元测试（载荷校验、重启重放门槛、用例 3/4/5）
+│   ├── tests/test_security_core.py        # 9 项自动化单元测试（精确长度、NaN、超时竞态、用例 3/4/5）
 │   └── README_PX4_ROS2.md                 # Arch Linux Docker 容器部署与 5 分钟演示流程
-└── demo_console/                          # 跨平台实时交互演示台（纯 Python 标准库 + 真实本地 UDP）
+└── demo_console/                          # 跨平台实时交互演示台与确定性验证套件（纯 Python 标准库 + 真实本地 UDP）
     ├── live_runtime.py                    # 真实 UDP 网桥线程 + 20 Hz 运动学闭环 + OMNeT++ 结果加载器
     ├── run_demo.py                        # 启动本地 Web 交互控制台（默认 http://127.0.0.1:8088）
+    ├── run_verification_suite.py          # 确定性真实 OS UDP 验证套件（5 场景 + 6 边界检查 + 3 张图，原子发布）
+    ├── results/                           # 5 份 13 列 CSV、udp_verification_summary.json 与 3 张分析图
     └── static/index.html                  # 走廊俯视轨迹、速度/高度曲线、报文抓包视窗与拓扑结果页
 ```
 
@@ -58,9 +70,9 @@
 | 用例 1 | 外部无密伪造 RREP | OMNeT++ / INET | `-c Case1_ExternalSpoofDefense` | 首跳 HMAC 校验失败丢弃（`rrepHmacDropped > 0`），`N0` 主路径路由表不变 |
 | 用例 2a | 内部高序列号回执证伪 | OMNeT++ / INET | `-c Case2a_SeqVerifyDisproof` | 持密 `N3` 虚报序列号，经 `N5` 回执证伪（`verifyDisproved ≥ 1`）并拉黑 |
 | 用例 2b | 内部黑洞探测切路 | OMNeT++ / INET | `-c Case2b_BlackholeDefense` vs `NoDefense` | `N1` 丢弃业务包后 2 次探测超时屏蔽 `N1`，切 `N3→N4` 恢复连通 |
-| 用例 3 | 伪造与重放航点拦截 | PX4/ROS 2 或 `demo_console` | `gcs_attack_injector --case 3` / 页面一键 | 合法帧执行；错签、未签名及原样重放旧帧全部拒收，目标航点不变 |
-| 用例 4 | 异常攻击警戒限速 | PX4/ROS 2 或 `demo_console` | `gcs_attack_injector --case 4` / 页面一键 | 确认正常时 5 s 内发 ≥3 错签帧，进入 `Alert` 限速 `≤ 1.5 m/s`，5 s 无异常恢复 |
-| 用例 5 | 断联锁存折返起点 | PX4/ROS 2 或 `demo_console` | `gcs_attack_injector --case 5` / 页面一键 | 停发 `1 Hz` 确认满 `5.0 s`，锁存定高折返 `(0,0)` 上方着陆上锁，中途恢复发包不解锁 |
+| 用例 3 | 伪造与重放航点拦截 | PX4/ROS 2 或 `demo_console` | `gcs_attack_injector --case 3` / 页面「演示 3」 | 合法帧执行；错签、未签名及原样重放旧帧全部拒收，目标航点不变 |
+| 用例 4 | 异常攻击警戒限速 | PX4/ROS 2 或 `demo_console` | `gcs_attack_injector --case 4` / 页面「演示 4」 | 确认正常时 5 s 内发 ≥3 错签帧，进入 `Alert` 限速 `≤ 1.5 m/s`，5 s 无异常恢复 |
+| 用例 5 | 断联锁存折返起点 | PX4/ROS 2 或 `demo_console` | `gcs_attack_injector --case 5` / 页面「演示 5」 | 停发 `1 Hz` 确认满 `5.0 s`，锁存定高折返 `(0,0)` 上方着陆上锁，中途恢复发包不解锁 |
 
 ## 三、本机快速自检与现场实时演示台（Mac/Windows 通用）
 
@@ -85,8 +97,8 @@ python3 demo_console/run_demo.py
 ### 4.1 当前进度
 
 1. **网络层安全路由（詹笙平）**：Windows 实机已完成五组仿真及 Qtenv 录屏。[实测数据与讲稿](omnetpp_secure_aodv/詹笙平_网络层实验与答辩.md) · [90 秒视频](omnetpp_secure_aodv/simulations/results/Qtenv_Case2b.mp4) · [复现](omnetpp_secure_aodv/README_OMNET.md)
-2. **控制链路签名与飞控降级（`px4_ros2_security/` 与 `demo_console/`）**：已完成核心签名网桥、三级降级状态机、6 项自动化单元测试与本机真实 UDP 交互演示台（`demo_console`，采用一阶运动学模型兜底）；除现有 `px4_ros2_security/`（ROS 2 Jazzy）外，若学校 `Ubuntu 20.04 + ROS Noetic + Prometheus PX4 + Gazebo + MAVROS` 平台可正常登录，可直接补充 ROS 1 / MAVROS 适配包跑真实 Gazebo 飞行。
-3. **配套文档与汇报材料**：已完成 `docs/00_接口与协议规格说明.md`、`docs/01_需求分析说明书.md`、`docs/02_概要设计说明书.md` 初稿；`docs/03_详细设计说明书.md`、`docs/04_用户使用手册.md`、期末考查报告 PDF（需贴三人个人签名）与 10 分钟三人接力答辩 PPT 待实验结果与平台定型后补齐。
+2. **控制链路签名与飞控降级（`px4_ros2_security/` 与 `demo_console/`）**：已完成 12 级验签网桥、三级降级状态机、9 项自动化单元测试、实时 Web 演示台以及确定性真实 OS UDP 验证套件（`demo_console/results/` 含 5 组 CSV、`udp_verification_summary.json` 与 3 张 `300 dpi` 分析图；采用离散 20 Hz 一阶运动学模型，与网络层分别独立验证，非 PX4 SITL 实飞）。`px4_ros2_security/` 部署包已完成接口适配，保留待后续接入容器/平台联调。
+3. **配套文档与汇报材料**：已完成 `docs/00_接口与协议规格说明.md`、全套 4 份工程文档（`.md` + `.pdf`）、论文格式期末考查总结报告 PDF（位于上级工作区根目录，留有个人签名栏待贴图，支持 `--sig-dir <目录> --require-signatures` 强制嵌入）、12 页 10 分钟三人接力答辩 PPT（`.pptx` + `.pdf` + `defense_slides.html`）以及第 2、3 棒逐字稿与 5 分钟演示清单（`.md` + `.pdf`）。
 
 ### 4.2 拟定分工（欢迎组内调整）
 

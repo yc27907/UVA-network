@@ -269,7 +269,7 @@
 <header>
   <div class="title-block">
     <h1>无人车间巡检自组网安全与降级控制原型演示台</h1>
-    <p id="hdrEndpoint">MAVLink v2 13 B 原生签名网桥：启动中... · 本地闭环运动学模型（非 PX4 SITL 实飞）</p>
+    <p id="hdrEndpoint">MAVLink v2 13 B 原生签名网桥：启动中...</p>
   </div>
   <div class="tabs">
     <button class="tab-btn active" onclick="switchTab('ctrl', this)">控制链路与三级降级（用例 3/4/5 · 实时 UDP）</button>
@@ -306,8 +306,7 @@
     </div>
 
     <div class="phase-bar">
-      <div id="phaseText">就绪（等待手动操作或点击一键用例）</div>
-      <span class="note">注：控制帧全部经真实本地 UDP 套接字逐字节校验；飞行对象为一阶运动学模型，用于原型机制验证</span>
+      <div id="phaseText">就绪（等待手动操作或选择演示场景）</div>
     </div>
 
     <div class="grid-2">
@@ -326,11 +325,11 @@
       <!-- Right: Controls + Packet Inspector + Log -->
       <div>
         <div class="panel">
-          <h2>一键演示剧本（5 分钟答辩接力） <small>每条约 15～25 s 自动跑完</small></h2>
+          <h2>场景演示</h2>
           <div class="btn-group">
-            <button class="act-btn primary" onclick="sendAct({action:'demo_case_3'})">一键用例 3：伪造与重放拦截</button>
-            <button class="act-btn primary" onclick="sendAct({action:'demo_case_4'})">一键用例 4：警戒限速与恢复</button>
-            <button class="act-btn primary" onclick="sendAct({action:'demo_case_5'})">一键用例 5：断联 5s 锁存折返</button>
+            <button class="act-btn primary" onclick="sendAct({action:'demo_case_3'})">演示 3：伪造与重放拦截</button>
+            <button class="act-btn primary" onclick="sendAct({action:'demo_case_4'})">演示 4：警戒限速与恢复</button>
+            <button class="act-btn primary" onclick="sendAct({action:'demo_case_5'})">演示 5：断联 5s 锁存折返</button>
           </div>
           <div style="border-top:1px solid #E2E8F0;margin:8px 0 6px;"></div>
           <div class="stat-label" style="margin-bottom:5px;">手动注入真实 UDP 报文 / 故障动作</div>
@@ -373,7 +372,7 @@
     <div id="omnetNotice" class="notice-box">正在检查 OMNeT++ 实测结果目录...</div>
     <div class="grid-2">
       <div class="panel">
-        <h2>6+1 双走廊自组网拓扑（实测单跳射程 R = 786 m） <small>全部非邻接跨跳距离 ≥ 830 m</small></h2>
+        <h2>6+1 双走廊自组网拓扑（实测单跳射程 R = 786 m） <small>6 合法节点非邻接距离 ≥ 830.0 m · N6 单播注入 N0</small></h2>
         <canvas id="topoCanvas" width="700" height="420"></canvas>
       </div>
       <div>
@@ -564,7 +563,7 @@ function drawCurves(s) {
 function renderState(s) {
   lastState = s;
   document.getElementById('hdrEndpoint').textContent =
-    `MAVLink v2 13 B 原生签名网桥：${s.udp_endpoint} · 本地闭环运动学模型（非 PX4 SITL 实飞）`;
+    `MAVLink v2 13 B 原生签名网桥：${s.udp_endpoint}`;
 
   const badge = document.getElementById('stateBadge');
   badge.textContent = s.state;

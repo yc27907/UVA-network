@@ -126,28 +126,41 @@ class SafetyStateMachine:
         # Return at cruise altitude directly above start point (home_x, home_y)
         self._active_target_ned = (self.home_xy[0], self.home_xy[1], self.cruise_z_ned)
 
+    def _check_timeout(self, now_s: float) -> bool:
+        """Enforce highest-priority 5.0 s confirmation timeout before any state/event update."""
+        if not self.latched and self._last_auth_hb_t is not None:
+            if (now_s - self._last_auth_hb_t) >= self.cfg.return_timeout_s:
+                self._latch_isolated_return("AUTH_HEARTBEAT_TIMEOUT")
+                return True
+        return self.latched
+
     def on_auth_heartbeat(self, now_s: float) -> bool:
         """Process a verified 1 Hz signed ground-station confirmation frame.
 
-        Returns False if latched in ISOLATED_RETURN (cannot unlock mid-flight).
+        Returns False if already timed out or latched in ISOLATED_RETURN (cannot unlock mid-flight).
         """
-        if self.latched:
+        if self._check_timeout(now_s):
             return False
         self._last_auth_hb_t = now_s
         return True
 
     def on_verified_waypoint(self, now_s: float, x_ned: float, y_ned: float, z_ned: float) -> bool:
-        """Accept an authenticated waypoint only when in NORMAL state."""
-        if self.latched or self.state != SafetyState.NORMAL:
+        """Accept an authenticated waypoint only when confirmed, unlatched, NORMAL, and finite."""
+        if self._check_timeout(now_s):
             return False
-        self._active_target_ned = (float(x_ned), float(y_ned), float(z_ned))
+        if self._last_auth_hb_t is None or self.state != SafetyState.NORMAL:
+            return False
+        fx, fy, fz = float(x_ned), float(y_ned), float(z_ned)
+        if not (math.isfinite(fx) and math.isfinite(fy) and math.isfinite(fz)):
+            return False
+        self._active_target_ned = (fx, fy, fz)
         self.total_accepted_waypoints += 1
         return True
 
     def on_signature_reject(self, now_s: float, reason: str = "REJECT") -> None:
         """Record a rejected control frame; >= 3 within 5 s triggers ALERT."""
         self.total_reject_count += 1
-        if self.latched:
+        if self._check_timeout(now_s):
             return
         self._last_anomaly_t = now_s
         self._reject_timestamps.append(now_s)
@@ -158,7 +171,7 @@ class SafetyStateMachine:
 
     def on_route_switch(self, now_s: float) -> None:
         """Handle network-layer primary->backup relay switch event."""
-        if self.latched:
+        if self._check_timeout(now_s):
             return
         self._last_anomaly_t = now_s
         if self.state == SafetyState.NORMAL:
@@ -171,9 +184,9 @@ class SafetyStateMachine:
             self._latch_isolated_return("DUAL_LINK_DOWN")
 
     def reset_after_disarm(self, landed: bool, armed: bool) -> bool:
-        """Explicit local reset allowed ONLY after landing and disarming."""
+        """Explicit local reset allowed ONLY when latched AND landed AND disarmed."""
         if not self.latched:
-            return True
+            return False
         if landed and not armed:
             self.state = SafetyState.NORMAL
             self.latched = False
@@ -196,9 +209,7 @@ class SafetyStateMachine:
         self._prune_reject_window(now_s)
 
         # 1. Timeout takes strict precedence over recovery
-        if not self.latched and self._last_auth_hb_t is not None:
-            if (now_s - self._last_auth_hb_t) >= self.cfg.return_timeout_s:
-                self._latch_isolated_return("AUTH_HEARTBEAT_TIMEOUT")
+        self._check_timeout(now_s)
 
         # 2. ALERT -> NORMAL recovery after 5.0 s clean window with valid heartbeat
         if not self.latched and self.state == SafetyState.ALERT:

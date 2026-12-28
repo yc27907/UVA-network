@@ -68,7 +68,7 @@ OMNET_NODES = [
 ]
 OMNET_PRIMARY_EDGES = [("N0", "N1"), ("N1", "N2"), ("N2", "N5")]
 OMNET_BACKUP_EDGES = [("N0", "N3"), ("N3", "N4"), ("N4", "N5")]
-OMNET_SPOOFER_EDGES = [("N6", "N0"), ("N6", "N1")]
+OMNET_SPOOFER_EDGES = [("N6", "N0")]
 LAMBDA_M = 0.12438
 TX_POWER_DBM = 13.0103
 SENSITIVITY_DBM = -85.0
@@ -118,6 +118,7 @@ class LiveSecurityRuntime:
         self.verifier = MavlinkV2Verifier(SECRET_KEY, trusted_link_id=1, trusted_sysid=255)
 
         self._t0 = time.monotonic()
+        self._session_id = 0
         self._pos = [0.0, 0.0, -2.5]
         self._vel = [0.0, 0.0, 0.0]
         self._armed = True
@@ -143,7 +144,7 @@ class LiveSecurityRuntime:
 
         # Active timed demo script management
         self._demo_name: Optional[str] = None
-        self._demo_phase: str = "就绪（等待手动操作或点击一键用例）"
+        self._demo_phase: str = "就绪（等待手动操作或选择演示场景）"
         self._demo_cancel = threading.Event()
         self._demo_thread: Optional[threading.Thread] = None
 
@@ -183,25 +184,23 @@ class LiveSecurityRuntime:
     def _heartbeat_loop(self) -> None:
         while not self._stop_event.is_set():
             with self._lock:
-                enabled = self._hb_enabled
-                seq = self._hb_seq
-                signer = self.signer
-            if enabled:
-                frame = signer.build_frame(
-                    MSG_ID_AUTH_HEARTBEAT,
-                    encode_auth_heartbeat_payload(seq, link_status=1),
-                    signed=True,
-                )
-                try:
-                    self._send_udp(frame)
-                except OSError:
-                    break
-                with self._lock:
+                if self._hb_enabled:
+                    frame = self.signer.build_frame(
+                        MSG_ID_AUTH_HEARTBEAT,
+                        encode_auth_heartbeat_payload(self._hb_seq, link_status=1),
+                        signed=True,
+                    )
+                    try:
+                        self._send_udp(frame)
+                    except OSError:
+                        break
                     self._hb_seq += 1
             self._stop_event.wait(1.0)
 
     def _udp_bridge_loop(self) -> None:
         while not self._stop_event.is_set():
+            with self._lock:
+                pre_sess = self._session_id
             try:
                 raw, addr = self._bridge_sock.recvfrom(2048)
             except socket.timeout:
@@ -210,6 +209,8 @@ class LiveSecurityRuntime:
                 break
 
             with self._lock:
+                if self._session_id != pre_sess:
+                    continue
                 now_s = self._now_s()
                 self._pkt_counter += 1
                 pkt_no = self._pkt_counter
@@ -326,8 +327,9 @@ class LiveSecurityRuntime:
                     self._vel = [0.0, 0.0, 0.0]
                     self._pos[2] = 0.0
                 elif out.request_land:
-                    self._vel[0] *= 0.85
-                    self._vel[1] *= 0.85
+                    # Idealized vertical descent once arrival tolerance is met
+                    self._vel[0] = 0.0
+                    self._vel[1] = 0.0
                     self._vel[2] = 0.85 if self._pos[2] < -0.02 else 0.0
                     self._pos[2] = min(0.0, self._pos[2] + self._vel[2] * dt)
                     if self._pos[2] >= -0.02:
@@ -401,7 +403,7 @@ class LiveSecurityRuntime:
                 encode_waypoint_payload(x, y, z),
                 signed=True,
             )
-        self._send_udp(frame)
+            self._send_udp(frame)
         return {"ok": True, "message": f"已通过 UDP 发送合法签名航点 ({x:.1f}, {y:.1f}, {z:.1f})"}
 
     def inject_unsigned(self, x: float = 99.0, y: float = 99.0, z: float = -2.5) -> dict[str, Any]:
@@ -411,7 +413,7 @@ class LiveSecurityRuntime:
                 encode_waypoint_payload(x, y, z),
                 signed=False,
             )
-        self._send_udp(frame)
+            self._send_udp(frame)
         return {"ok": True, "message": f"已注入未签名航点 ({x:.1f}, {y:.1f}, {z:.1f})"}
 
     def inject_bad_signature(self, x: float = 88.0, y: float = -88.0, z: float = -2.5) -> dict[str, Any]:
@@ -422,15 +424,15 @@ class LiveSecurityRuntime:
                 signed=True,
                 override_key=WRONG_KEY,
             )
-        self._send_udp(frame)
+            self._send_udp(frame)
         return {"ok": True, "message": f"已注入错误密钥签名航点 ({x:.1f}, {y:.1f}, {z:.1f})"}
 
     def inject_exact_replay(self) -> dict[str, Any]:
         with self._lock:
             frame = self._last_valid_wp_frame
-        if frame is None:
-            return {"ok": False, "message": "尚无已验收合法航点帧，请先发送一条合法航点"}
-        self._send_udp(frame)
+            if frame is None:
+                return {"ok": False, "message": "尚无已验收合法航点帧，请先发送一条合法航点"}
+            self._send_udp(frame)
         return {"ok": True, "message": "已原样重放上一条合法签名航点帧"}
 
     def inject_route_switch(self) -> dict[str, Any]:
@@ -441,7 +443,7 @@ class LiveSecurityRuntime:
                 signed=True,
             )
             self._hb_seq += 1
-        self._send_udp(frame)
+            self._send_udp(frame)
         return {"ok": True, "message": "已发送主备切路通知（link_status=2）"}
 
     def set_heartbeat_enabled(self, enabled: bool) -> dict[str, Any]:
@@ -463,12 +465,13 @@ class LiveSecurityRuntime:
                 self._hb_enabled = True
                 self._log_event("SYS", "已执行本地着陆上锁后复位，恢复待命状态")
                 return {"ok": True, "message": "已复位至 NORMAL 巡航待命"}
-            return {"ok": False, "message": "当前尚未着陆上锁，按安全规则拒绝解除锁存"}
+            return {"ok": False, "message": "当前未处于已着陆上锁的锁存返航状态，按安全规则拒绝复位"}
 
     def restart_fresh_flight(self, start_x: float = 0.0, cancel_demo: bool = True) -> dict[str, Any]:
         if cancel_demo:
             self._cancel_active_demo()
         with self._lock:
+            self._session_id += 1
             # Drain stale queued UDP packets
             while True:
                 try:
@@ -495,9 +498,11 @@ class LiveSecurityRuntime:
             self._csv_rows.clear()
             self._demo_phase = "已重置，正在保持巡航高度 (2.5 m)"
             self._log_event("SYS", "新会话启动：真实 UDP 签名网桥与状态机已就绪")
-        # Send immediate initial authenticated heartbeat
-        hb = self.signer.build_frame(MSG_ID_AUTH_HEARTBEAT, encode_auth_heartbeat_payload(1, 1), signed=True)
-        self._send_udp(hb)
+            hb = self.signer.build_frame(
+                MSG_ID_AUTH_HEARTBEAT, encode_auth_heartbeat_payload(self._hb_seq, 1), signed=True
+            )
+            self._hb_seq += 1
+            self._send_udp(hb)
         return {"ok": True, "message": "已重置为全新巡航会话"}
 
     def _start_demo_worker(self, name: str, fn) -> dict[str, Any]:
@@ -516,7 +521,7 @@ class LiveSecurityRuntime:
         th = threading.Thread(target=runner, name=f"demo-{name}", daemon=True)
         self._demo_thread = th
         th.start()
-        return {"ok": True, "message": f"已启动一键演示：{name}"}
+        return {"ok": True, "message": f"已启动：{name}"}
 
     def _set_phase(self, msg: str) -> None:
         with self._lock:
@@ -525,75 +530,128 @@ class LiveSecurityRuntime:
     def run_demo_case_3(self) -> dict[str, Any]:
         def task(cancel: threading.Event) -> None:
             self.restart_fresh_flight(start_x=0.0, cancel_demo=False)
-            self._set_phase("用例 3 [1/4] 发送合法签名航点 (18, 0, -2.5) ...")
-            if cancel.wait(0.8):
+            self._set_phase("演示 3 [1/4] 发送合法签名航点 (18, 0, -2.5) ...")
+            if cancel.wait(0.6):
                 return
             self.send_valid_waypoint(18.0, 0.0, -2.5)
-            if cancel.wait(3.0):
+            if cancel.wait(2.4):
                 return
-            self._set_phase("用例 3 [2/4] 注入未签名航点 (99, 99, -2.5) -> 应拒收")
+            # 2.8 s spacing keeps 1st-to-3rd span (5.6 s) strictly > 5.0 s alert window
+            self._set_phase("演示 3 [2/4] 注入未签名航点 (99, 99, -2.5) -> 应拒收")
             self.inject_unsigned(99.0, 99.0, -2.5)
-            if cancel.wait(1.8):
+            if cancel.wait(2.8):
                 return
-            self._set_phase("用例 3 [3/4] 注入错误签名航点 (88, -88, -2.5) -> 应拒收")
+            self._set_phase("演示 3 [3/4] 注入错误签名航点 (88, -88, -2.5) -> 应拒收")
             self.inject_bad_signature(88.0, -88.0, -2.5)
-            if cancel.wait(1.8):
+            if cancel.wait(2.8):
                 return
-            self._set_phase("用例 3 [4/4] 原样重放旧合法航点 -> 应拒收（目标仍为 18 m）")
+            self._set_phase("演示 3 [4/4] 原样重放旧合法航点 -> 应拒收（目标保持 18 m，维持 NORMAL）")
             self.inject_exact_replay()
-            if cancel.wait(3.0):
+            if cancel.wait(1.6):
                 return
-            self._set_phase("用例 3 完成：仅合法航点被执行，3 类攻击帧全部被拦截")
+            with self._lock:
+                ok_all = (
+                    self.sm.state == SafetyState.NORMAL
+                    and self.sm.active_target_ned == (18.0, 0.0, -2.5)
+                    and self._reject_by_reason.get("UNSIGNED_FRAME", 0) >= 1
+                    and self._reject_by_reason.get("BAD_SIGNATURE", 0) >= 1
+                    and self._reject_by_reason.get("REPLAY_OR_STALE_TIMESTAMP", 0) >= 1
+                )
+                cur_state = self.sm.state.value
+                cur_tgt = self.sm.active_target_ned[0]
+                tot_rej = self.sm.total_reject_count
+            if ok_all:
+                self._set_phase(f"演示 3 完成：3 类攻击全拒（共 {tot_rej} 次），目标 {cur_tgt:.1f} m，状态 {cur_state}")
+            else:
+                self._set_phase(f"演示 3 核查异常：state={cur_state} tgt={cur_tgt:.1f} m rejects={tot_rej}")
 
-        return self._start_demo_worker("用例 3（伪造与重放拦截）", task)
+        return self._start_demo_worker("演示 3：伪造与重放拦截", task)
 
     def run_demo_case_4(self) -> dict[str, Any]:
         def task(cancel: threading.Event) -> None:
             self.restart_fresh_flight(start_x=0.0, cancel_demo=False)
-            self._set_phase("用例 4 [1/3] 正常巡航飞往 (45, 0, -2.5)，速度上限 3.0 m/s")
-            if cancel.wait(0.5):
+            self._set_phase("演示 4 [1/4] 正常巡航飞往 (50, 0, -2.5)，速度上限 3.0 m/s")
+            if cancel.wait(0.6):
                 return
-            self.send_valid_waypoint(45.0, 0.0, -2.5)
-            if cancel.wait(2.8):
+            self.send_valid_waypoint(50.0, 0.0, -2.5)
+            if cancel.wait(2.6):
                 return
-            self._set_phase("用例 4 [2/3] 确认流正常，5 s 内注入 3 次错签帧 -> 切 ALERT 限速 1.5 m/s")
+            self._set_phase("演示 4 [2/4] 5 s 内连发 3 次错签帧 -> 切 ALERT 限速 1.5 m/s")
             for i in range(3):
-                self.inject_bad_signature(55.0 + i, 8.0, -2.5)
+                self.inject_bad_signature(60.0 + i, 8.0, -2.5)
                 if cancel.wait(0.45):
                     return
-            if cancel.wait(6.2):
+            with self._lock:
+                saw_alert = self.sm.state == SafetyState.ALERT
+            if cancel.wait(1.4):
                 return
-            self._set_phase("用例 4 完成：已触发 ALERT 限速 1.5 m/s 并在静默 5 s 后恢复 NORMAL (3.0 m/s)")
+            self._set_phase("演示 4 [3/4] ALERT 期间发合法航点 (80, 0) -> 应忽略，等待净空恢复")
+            self.send_valid_waypoint(80.0, 0.0, -2.5)
+            if cancel.wait(0.3):
+                return
+            with self._lock:
+                ignored_wp = self.sm.active_target_ned == (50.0, 0.0, -2.5)
+            if cancel.wait(5.0):
+                return
+            with self._lock:
+                recovered = self.sm.state == SafetyState.NORMAL
+                cur_state = self.sm.state.value
+            if saw_alert and ignored_wp and recovered:
+                self._set_phase("演示 4 完成：已触发 ALERT(1.5 m/s)、忽略新航点并恢复 NORMAL(3.0 m/s)")
+            else:
+                self._set_phase(
+                    f"演示 4 核查未全通过：alert={saw_alert} ignored_wp={ignored_wp} end={cur_state}"
+                )
 
-        return self._start_demo_worker("用例 4（警戒限速与恢复）", task)
+        return self._start_demo_worker("演示 4：警戒限速与恢复", task)
 
     def run_demo_case_5(self) -> dict[str, Any]:
         def task(cancel: threading.Event) -> None:
             self.restart_fresh_flight(start_x=0.0, cancel_demo=False)
-            self._set_phase("用例 5 [1/4] 正常出航前往 AGV 区 (20, 0, -2.5)")
+            self._set_phase("演示 5 [1/4] 正常出航前往 AGV 区 (20, 0, -2.5)")
             if cancel.wait(0.5):
                 return
             self.send_valid_waypoint(20.0, 0.0, -2.5)
-            if cancel.wait(5.5):
+            if cancel.wait(5.0):
                 return
-            self._set_phase("用例 5 [2/4] 切断 1 Hz 签名确认流，等待 5.0 s 触发锁存返航...")
+            self._set_phase("演示 5 [2/4] 切断 1 Hz 签名确认流，等待 5.0 s 触发锁存返航...")
             self.set_heartbeat_enabled(False)
-            if cancel.wait(6.2):
+            if cancel.wait(6.0):
                 return
-            self._set_phase("用例 5 [3/4] 返航途中恢复 1 Hz 确认流，2 s 后发合法航点 (50, 0) -> 应保持锁存")
+            with self._lock:
+                saw_latch = self.sm.state == SafetyState.ISOLATED_RETURN and self.sm.latched
+            self._set_phase("演示 5 [3/4] 返航途中恢复确认流、发合法航点 (50, 0) 并试空中复位 -> 均应拒绝")
             self.set_heartbeat_enabled(True)
-            hb_now = self.signer.build_frame(
-                MSG_ID_AUTH_HEARTBEAT, encode_auth_heartbeat_payload(999, 1), signed=True
-            )
-            self._send_udp(hb_now)
-            if cancel.wait(2.0):
+            with self._lock:
+                hb_now = self.signer.build_frame(
+                    MSG_ID_AUTH_HEARTBEAT, encode_auth_heartbeat_payload(self._hb_seq, 1), signed=True
+                )
+                self._hb_seq += 1
+                self._send_udp(hb_now)
+            if cancel.wait(1.4):
                 return
             self.send_valid_waypoint(50.0, 0.0, -2.5)
-            if cancel.wait(10.0):
-                return
-            self._set_phase("用例 5 完成：已定高折返 (0, 0) 上方并垂直降落上锁（中途恢复发包未解锁）")
+            reset_try = self.local_reset_after_disarm()
+            midflight_reset_blocked = not reset_try["ok"]
+            for _ in range(28):
+                with self._lock:
+                    if self._landed and not self._armed:
+                        break
+                if cancel.wait(0.5):
+                    return
+            with self._lock:
+                landed_ok = self._landed and not self._armed and self.sm.latched
+                xy_err = math.hypot(self._pos[0], self._pos[1])
+            if saw_latch and midflight_reset_blocked and landed_ok:
+                self._set_phase(
+                    f"演示 5 完成：锁存定高折返着陆上锁（XY 误差 {xy_err:.2f} m，中途恢复与复位均拒）"
+                )
+            else:
+                self._set_phase(
+                    f"演示 5 核查未全通过：latch={saw_latch} reset_blk={midflight_reset_blocked} landed={landed_ok}"
+                )
 
-        return self._start_demo_worker("用例 5（断联锁存定高折返）", task)
+        return self._start_demo_worker("演示 5：断联 5s 锁存折返", task)
 
     def get_state(self) -> dict[str, Any]:
         with self._lock:
