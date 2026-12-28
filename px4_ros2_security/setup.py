@@ -16,7 +16,7 @@ setup(
     ],
     install_requires=["setuptools"],
     zip_safe=True,
-    maintainer="Zhan Shengping, Yu Tong, Li Haodong",
+    maintainer="甲, 乙, 丙",
     maintainer_email="team@workshop-uav.edu",
     description="MAVLink v2 signing bridge and 3-state safety controller for PX4 + ROS 2 Jazzy",
     license="MIT",

@@ -1,8 +1,8 @@
 # 子系统 1：OMNeT++ 6.2.0 / INET 4.5.4 操作清单（给队友）
 
-## Windows 本机实测（詹笙平）
+## Windows 本机实测（甲）
 
-[实验结果与第一棒讲稿](詹笙平_网络层实验与答辩.md) · [90 秒中文字幕 Qtenv 实录](simulations/results/Qtenv_Case2b.mp4)
+[实验结果与第一棒讲稿](甲_网络层实验与答辩.md) · [90 秒中文字幕 Qtenv 实录](simulations/results/Qtenv_Case2b.mp4)
 
 在本目录打开 PowerShell 7。脚本使用本机 G 盘 manet-lab/tools 内的 OMNeT++ 6.2.0、clang64、Python 和已编译的 INET 4.5.4。换机器时用 -Tools 指定包含 omnetpp-6.2.0、inet4.5 两个子目录的路径。
 

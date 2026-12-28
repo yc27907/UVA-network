@@ -377,7 +377,7 @@ def build_deck() -> str:
     total = 12
     slides_html = f"""
 <!-- SLIDE 1: COVER -->
-<section class="slide s-cover is-active" data-notes="{esc_attr('第 1 棒詹笙平开场：点出课题、第二十届挑战杯背景与三人接力顺序。')}">
+<section class="slide s-cover is-active" data-notes="{esc_attr('第 1 棒甲开场：点出课题、第二十届挑战杯背景与三人接力顺序。')}">
   <div class="cover-top">
     <span class="cover-tag">2026 秋《智能无人机》课程期末考查</span>
     <span class="cover-sub">依托项目：第二十届“挑战杯”全国大学生课外学术科技作品竞赛</span>
@@ -386,18 +386,18 @@ def build_deck() -> str:
     <h1 class="cover-title">基于双走廊安全路由与<br/>消息签名的无人车间巡检<br/>自组网原型系统</h1>
     <p class="cover-desc">面向无 GNSS、地面 AGV 持续运行且禁入的无人车间，完成自组网安全路由仿真与控制链路签名降级验证。</p>
     <div class="relay-bar">
-      <div class="relay-item"><b>第 1 棒 · 詹笙平</b><span>网络层安全路由（OMNeT++）</span></div>
-      <div class="relay-item"><b>第 2 棒 · 于彤</b><span>跨层架构与签名网桥</span></div>
-      <div class="relay-item"><b>第 3 棒 · 李昊东</b><span>三级状态机与验收总结</span></div>
+      <div class="relay-item"><b>第 1 棒 · 甲</b><span>网络层安全路由（OMNeT++）</span></div>
+      <div class="relay-item"><b>第 2 棒 · 乙</b><span>跨层架构与签名网桥</span></div>
+      <div class="relay-item"><b>第 3 棒 · 丙</b><span>三级状态机与验收总结</span></div>
     </div>
   </div>
   <div class="cover-right">{svg_cover_corridor()}</div>
   <div class="cover-ft"><span>10 分钟自述汇报 + 5 分钟程序演示</span><span class="pg">01 <span class="pg-tot">/ 12</span></span></div>
 </section>
 
-<!-- SLIDE 2: SEC.01 ZHAN - TOPOLOGY -->
-<section class="slide" data-notes="{esc_attr('詹笙平：无人车间场景痛点与双走廊物理拓扑约束，N0-N5 直线 1350 m 超出单跳 786 m 射程，非邻接节点距离均 ≥ 830 m。')}">
-  {chrome_hd("SEC.01", "网络层安全路由 · 场景与拓扑", "詹笙平")}
+<!-- SLIDE 2: SEC.01 甲 - TOPOLOGY -->
+<section class="slide" data-notes="{esc_attr('甲：无人车间场景痛点与双走廊物理拓扑约束，N0-N5 直线 1350 m 超出单跳 786 m 射程，非邻接节点距离均 ≥ 830 m。')}">
+  {chrome_hd("SEC.01", "网络层安全路由 · 场景与拓扑", "甲")}
   <h2 class="stitle">无 GNSS 车间长廊多跳通信需要物理隔离的双路径</h2>
   <div class="s2-grid">
     <div class="s2-left">
@@ -417,9 +417,9 @@ def build_deck() -> str:
   {chrome_ft(2, total, "OMNeT++ 6.2.0 / INET 4.5.4 · seed-set = 0 · 静态位置无移动")}
 </section>
 
-<!-- SLIDE 3: SEC.01 ZHAN - CONTROL PLANE -->
-<section class="slide" data-notes="{esc_attr('詹笙平：更新路由表前加两道检查。第一道群组 HMAC 拦无密 N6 的 8 份伪造；第二道 N5 回执证伪持密 N3 的 999 虚报。')}">
-  {chrome_hd("SEC.01", "网络层安全路由 · 控制面防线", "詹笙平")}
+<!-- SLIDE 3: SEC.01 甲 - CONTROL PLANE -->
+<section class="slide" data-notes="{esc_attr('甲：更新路由表前加两道检查。第一道群组 HMAC 拦无密 N6 的 8 份伪造；第二道 N5 回执证伪持密 N3 的 999 虚报。')}">
+  {chrome_hd("SEC.01", "网络层安全路由 · 控制面防线", "甲")}
   <h2 class="stitle">更新路由表前的两道检查：先验来源，再核真实性</h2>
   <div class="two-col">
     <div class="panel">
@@ -457,9 +457,9 @@ def build_deck() -> str:
   {chrome_ft(3, total, "无修改 INET 源码 · 注册二进制序列化器兼容 PcapRecorder")}
 </section>
 
-<!-- SLIDE 4: SEC.01 ZHAN - BLACKHOLE & QTENV -->
-<section class="slide" data-notes="{esc_attr('詹笙平：用例 2b 结合 1 Hz 探测与 0.8 s 超时；这里提示现场播放 Qtenv_Case2b.mp4 的 00:20 至 00:40。')}">
-  {chrome_hd("SEC.01", "网络层安全路由 · 数据面探测切路", "詹笙平")}
+<!-- SLIDE 4: SEC.01 甲 - BLACKHOLE & QTENV -->
+<section class="slide" data-notes="{esc_attr('甲：用例 2b 结合 1 Hz 探测与 0.8 s 超时；这里提示现场播放 Qtenv_Case2b.mp4 的 00:20 至 00:40。')}">
+  {chrome_hd("SEC.01", "网络层安全路由 · 数据面探测切路", "甲")}
   <h2 class="stitle">黑洞故障 1.8 s 触发屏蔽切路，2.19 s 经备路恢复业务回包</h2>
   <div class="chart-split">
     <div class="chart-box">
@@ -484,9 +484,9 @@ def build_deck() -> str:
   {chrome_ft(4, total, "1 Hz 探测单次等待 0.8 s · 屏蔽时长 30 s · 连续 2 次超时触发")}
 </section>
 
-<!-- SLIDE 5: SEC.01 ZHAN - SUMMARY & HANDOFF -->
-<section class="slide" data-notes="{esc_attr('詹笙平收尾：5 组实测对比表，解释 95.2% 全程与 100% 后窗差异，然后把话筒交给于彤。')}">
-  {chrome_hd("SEC.01", "网络层安全路由 · 五组实测汇总", "詹笙平")}
+<!-- SLIDE 5: SEC.01 甲 - SUMMARY & HANDOFF -->
+<section class="slide" data-notes="{esc_attr('甲收尾：5 组实测对比表，解释 95.2% 全程与 100% 后窗差异，然后把话筒交给乙。')}">
+  {chrome_hd("SEC.01", "网络层安全路由 · 五组实测汇总", "甲")}
   <h2 class="stitle">五组实测验证：防护组 14 s 后投递率由 0.0% 恢复至 100.0%</h2>
   <div class="chart-split">
     <div class="chart-box">
@@ -507,7 +507,7 @@ def build_deck() -> str:
         </tbody>
       </table>
       <div class="handoff-box">
-        <div class="ho-t">交接第 2 棒 · 于彤</div>
+        <div class="ho-t">交接第 2 棒 · 乙</div>
         <p>分别验证时序比较：首包 <b>{ping_rec_s:.2f} s</b>、相邻回执间隔 <b>{inter_ack_gap_s:.2f} s &lt; 5.0 s</b> 门槛。若链路失效或指令伪造，由控制层验签降级。</p>
       </div>
     </div>
@@ -515,9 +515,9 @@ def build_deck() -> str:
   {chrome_ft(5, total, "全程 84 个 Ping（0.5 s 间隔）· 后窗为 t ≥ 14 s 发出的 62 个请求")}
 </section>
 
-<!-- SLIDE 6: SEC.02 YU - ARCHITECTURE -->
-<section class="slide" data-notes="{esc_attr('第 2 棒于彤接棒：说明跨层三层架构、密钥分层隔离、分别验证下的时序预算比较，以及控制侧双载体诚实口径。')}">
-  {chrome_hd("SEC.02", "跨层架构与签名网桥 · 总体设计", "于彤")}
+<!-- SLIDE 6: SEC.02 乙 - ARCHITECTURE -->
+<section class="slide" data-notes="{esc_attr('第 2 棒乙接棒：说明跨层三层架构、密钥分层隔离、分别验证下的时序预算比较，以及控制侧双载体诚实口径。')}">
+  {chrome_hd("SEC.02", "跨层架构与签名网桥 · 总体设计", "乙")}
   <h2 class="stitle">三层解耦架构：分别验证并按时序预算衔接恢复与锁存</h2>
   <div class="s6-arch">{svg_cross_layer_arch()}</div>
   <div class="three-cards">
@@ -537,9 +537,9 @@ def build_deck() -> str:
   {chrome_ft(6, total, "设计原则：低算力对称密码 · 零外部证书依赖 · 单一外部控制入口")}
 </section>
 
-<!-- SLIDE 7: SEC.02 YU - MAVLINK SIGNING -->
-<section class="slide" data-notes="{esc_attr('于彤：展示 MAVLink v2 13 B 原生签名尾帧格式、紧凑载荷说明，以及 12 级有序验签流水线。')}">
-  {chrome_hd("SEC.02", "跨层架构与签名网桥 · 报文签名", "于彤")}
+<!-- SLIDE 7: SEC.02 乙 - MAVLINK SIGNING -->
+<section class="slide" data-notes="{esc_attr('乙：展示 MAVLink v2 13 B 原生签名尾帧格式、紧凑载荷说明，以及 12 级有序验签流水线。')}">
+  {chrome_hd("SEC.02", "跨层架构与签名网桥 · 报文签名", "乙")}
   <h2 class="stitle">单一 UDP 14555 入口复用 MAVLink v2 原生 13 B 签名尾</h2>
   <div class="s7-wire">{svg_mavlink_frame()}</div>
   <div class="two-col compact-mt">
@@ -567,9 +567,9 @@ def build_deck() -> str:
   {chrome_ft(7, total, "协议实现：mavlink_signer.py · 对称 SHA-256 截断 6 B + 48-bit 时间戳")}
 </section>
 
-<!-- SLIDE 8: SEC.02 YU - CASE 3 -->
-<section class="slide" data-notes="{esc_attr('于彤：用例 3 真实 OS UDP 实测，3 类核心攻击与 6 类边界帧共 9/9 全部拒收，目标保持 18.0 m，然后交给李昊东。')}">
-  {chrome_hd("SEC.02", "跨层架构与签名网桥 · 用例 3 实测", "于彤")}
+<!-- SLIDE 8: SEC.02 乙 - CASE 3 -->
+<section class="slide" data-notes="{esc_attr('乙：用例 3 真实 OS UDP 实测，3 类核心攻击与 6 类边界帧共 9/9 全部拒收，目标保持 18.0 m，然后交给丙。')}">
+  {chrome_hd("SEC.02", "跨层架构与签名网桥 · 用例 3 实测", "乙")}
   <h2 class="stitle">用例 3 真实 UDP 实测：{c3_total_rej} 类攻击与边界畸形帧全部被拒收</h2>
   <div class="chart-split">
     <div class="chart-box">
@@ -588,7 +588,7 @@ def build_deck() -> str:
         <li><b>航点锁定</b>：全程保持 <b>18.0 m</b>（NORMAL）</li>
       </ul>
       <div class="handoff-box small">
-        <div class="ho-t">交接第 3 棒 · 李昊东</div>
+        <div class="ho-t">交接第 3 棒 · 丙</div>
         <p>连续错签或确认中断时如何降速返航？</p>
       </div>
     </div>
@@ -596,9 +596,9 @@ def build_deck() -> str:
   {chrome_ft(8, total, f"AF_INET/SOCK_DGRAM 127.0.0.1 实测 · 18/18 收发 + {ext_cnt}/{ext_cnt} 边界检查")}
 </section>
 
-<!-- SLIDE 9: SEC.03 LI - STATE MACHINE -->
-<section class="slide" data-notes="{esc_attr('第 3 棒李昊东接棒：讲解三级安全降级状态机、为何不能原地盲降以及锁存优先级。')}">
-  {chrome_hd("SEC.03", "机载降级状态机与验收 · 状态逻辑", "李昊东")}
+<!-- SLIDE 9: SEC.03 丙 - STATE MACHINE -->
+<section class="slide" data-notes="{esc_attr('第 3 棒丙接棒：讲解三级安全降级状态机、为何不能原地盲降以及锁存优先级。')}">
+  {chrome_hd("SEC.03", "机载降级状态机与验收 · 状态逻辑", "丙")}
   <h2 class="stitle">三级降级状态机：用限速缓冲与锁存折返杜绝 AGV 区盲降</h2>
   <div class="s9-grid">
     <div class="s9-left">{svg_state_machine()}</div>
@@ -620,9 +620,9 @@ def build_deck() -> str:
   {chrome_ft(9, total, "核心实现：safety_logic.py（纯 Python 解耦，与 ROS 2 节点及演示台同源）")}
 </section>
 
-<!-- SLIDE 10: SEC.03 LI - CASE 4 -->
-<section class="slide" data-notes="{esc_attr('李昊东：用例 4 连续 3 次错签在 6.00 s 进入 ALERT 限速 1.5 m/s，8.00 s 忽略合法航点，11.05 s 净空恢复；并补充 Case4b 跨层切路通知。')}">
-  {chrome_hd("SEC.03", "机载降级状态机与验收 · 用例 4 实测", "李昊东")}
+<!-- SLIDE 10: SEC.03 丙 - CASE 4 -->
+<section class="slide" data-notes="{esc_attr('丙：用例 4 连续 3 次错签在 6.00 s 进入 ALERT 限速 1.5 m/s，8.00 s 忽略合法航点，11.05 s 净空恢复；并补充 Case4b 跨层切路通知。')}">
+  {chrome_hd("SEC.03", "机载降级状态机与验收 · 用例 4 实测", "丙")}
   <h2 class="stitle">用例 4：5 s 内连续 3 次错签触发 ALERT 限速与净空自动恢复</h2>
   <div class="chart-split">
     <div class="chart-box">
@@ -651,9 +651,9 @@ def build_deck() -> str:
   {chrome_ft(10, total, "AF_INET/SOCK_DGRAM 实测 · 27/27 UDP 收发 · 一阶运动学模型")}
 </section>
 
-<!-- SLIDE 11: SEC.03 LI - CASE 5 -->
-<section class="slide" data-notes="{esc_attr('李昊东：用例 5 断联满 5.0 s 于 x=24.70 m AGV 区锁存，全程高度偏差 0.000 m，13/14/15 s 恢复确认、新航点、空中复位全拒，22.2 s 着陆上锁。')}">
-  {chrome_hd("SEC.03", "机载降级状态机与验收 · 用例 5 实测", "李昊东")}
+<!-- SLIDE 11: SEC.03 丙 - CASE 5 -->
+<section class="slide" data-notes="{esc_attr('丙：用例 5 断联满 5.0 s 于 x=24.70 m AGV 区锁存，全程高度偏差 0.000 m，13/14/15 s 恢复确认、新航点、空中复位全拒，22.2 s 着陆上锁。')}">
+  {chrome_hd("SEC.03", "机载降级状态机与验收 · 用例 5 实测", "丙")}
   <h2 class="stitle">用例 5：确认中断 5.0 s 锁存定高折返，拒收中途恢复确认</h2>
   <div class="chart-split">
     <div class="chart-box">
@@ -677,9 +677,9 @@ def build_deck() -> str:
   {chrome_ft(11, total, "AF_INET/SOCK_DGRAM 实测 · 27/27 UDP 收发 · 杜绝走廊中段盲降")}
 </section>
 
-<!-- SLIDE 12: SEC.03 LI - SUMMARY, LIMITS & DEMO -->
-<section class="slide" data-notes="{esc_attr('李昊东收束：交付清单、诚实实验边界与紧接着的 5 分钟三人接力现场演示路线。')}">
-  {chrome_hd("SEC.03", "总结、实验边界与现场演示", "李昊东")}
+<!-- SLIDE 12: SEC.03 丙 - SUMMARY, LIMITS & DEMO -->
+<section class="slide" data-notes="{esc_attr('丙收束：交付清单、诚实实验边界与紧接着的 5 分钟三人接力现场演示路线。')}">
+  {chrome_hd("SEC.03", "总结、实验边界与现场演示", "丙")}
   <h2 class="stitle">原型交付已核验闭环，进入 5 分钟程序演示</h2>
   <div class="s12-kpis">
     <div class="sk"><b data-single-line="true">5 / 5</b><span>OMNeT++ 实测 + 10 PCAP</span></div>
@@ -700,14 +700,14 @@ def build_deck() -> str:
     <div class="panel">
       <div class="panel-hd teal">5 分钟现场演示（三人接力）</div>
       <div class="panel-body">
-        <div class="pipe-row"><b>1m30s</b><span>詹笙平：<b>Qtenv_Case2b.mp4</b>（00:20–00:40）</span></div>
-        <div class="pipe-row"><b>1m30s</b><span>于彤：点「演示 3」看真实 UDP 抓包</span></div>
-        <div class="pipe-row"><b>1m40s</b><span>李昊东：点「演示 4 / 5」看限速折返</span></div>
+        <div class="pipe-row"><b>1m30s</b><span>甲：<b>Qtenv_Case2b.mp4</b>（00:20–00:40）</span></div>
+        <div class="pipe-row"><b>1m30s</b><span>乙：点「演示 3」看真实 UDP 抓包</span></div>
+        <div class="pipe-row"><b>1m40s</b><span>丙：点「演示 4 / 5」看限速折返</span></div>
         <div class="pipe-row"><b>0m20s</b><span>收尾：切第 2 页看 OMNeT++ 实测汇总</span></div>
       </div>
     </div>
   </div>
-  {chrome_ft(12, total, "感谢各位老师聆听 · 詹笙平 / 于彤 / 李昊东")}
+  {chrome_ft(12, total, "感谢各位老师聆听 · 甲 / 乙 / 丙")}
 </section>
 """
 

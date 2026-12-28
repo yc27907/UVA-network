@@ -296,7 +296,7 @@ def render_html(omnet_data: dict, udp_data: dict, sig_dir: Path | None) -> tuple
     body_html = f"""
 <header class="title-block">
   <h1>基于双走廊安全路由与消息签名的无人车间巡检自组网原型系统设计与验证</h1>
-  <p class="authors">詹笙平<sup>1</sup>，于彤<sup>2</sup>，李昊东<sup>3</sup></p>
+  <p class="authors">甲<sup>1</sup>，乙<sup>2</sup>，丙<sup>3</sup></p>
   <p class="meta">2026 秋《智能无人机》课程期末考查总结报告　|　依托项目：第二十届“挑战杯”全国大学生课外学术科技作品竞赛</p>
   <p class="affil-note">（<sup>1</sup> 负责网络层安全路由实现与 OMNeT++ 仿真；<sup>2</sup> 负责跨层架构、控制链路签名网桥设计与全文统稿；<sup>3</sup> 负责三级降级状态机、验收核查与文档复核。详细分工与个人签名见文末。）</p>
 </header>
@@ -504,22 +504,22 @@ def render_html(omnet_data: dict, udp_data: dict, sig_dir: Path | None) -> tuple
   </thead>
   <tbody>
     <tr>
-      <td>詹笙平</td>
+      <td>甲</td>
       <td>实现</td>
       <td>负责网络层安全路由子系统（<code>omnetpp_secure_aodv</code>）调试与实测，修正 INET 分块校验、计数与图形坐标同步，完成 5 组仿真、<code>Qtenv_Case2b.mp4</code> 录屏与验收脚本；撰写本报告第 3 章与第 5.1 节网络实测分析。</td>
-      <td style="text-align:center;vertical-align:middle;">{sig_cell_html(sig_dir, "zhan")}</td>
+      <td style="text-align:center;vertical-align:middle;">{sig_cell_html(sig_dir, "甲")}</td>
     </tr>
     <tr>
-      <td>于彤</td>
+      <td>乙</td>
       <td>设计</td>
       <td>负责跨层总体架构与时序协调设计、控制链路 <code>MAVLink v2</code> 签名网桥及 <code>demo_console</code> 真实 UDP 验证套件开发（生成 5 组 CSV 与图 4～图 6）；撰写本报告第 1、2、4、5.2、6 章及全文统稿排版。</td>
-      <td style="text-align:center;vertical-align:middle;">{sig_cell_html(sig_dir, "yu")}</td>
+      <td style="text-align:center;vertical-align:middle;">{sig_cell_html(sig_dir, "乙")}</td>
     </tr>
     <tr>
-      <td>李昊东</td>
+      <td>丙</td>
       <td>审核</td>
       <td>负责机载三级降级状态机与验收用例判据核对，审校 <code>01_需求分析说明书</code>、<code>04_用户使用手册</code> 与表 1～表 6 数据一致性，复核实验边界说明与 GB/T 7714 参考文献格式。</td>
-      <td style="text-align:center;vertical-align:middle;">{sig_cell_html(sig_dir, "li")}</td>
+      <td style="text-align:center;vertical-align:middle;">{sig_cell_html(sig_dir, "丙")}</td>
     </tr>
   </tbody>
 </table>
@@ -542,7 +542,7 @@ def render_html(omnet_data: dict, udp_data: dict, sig_dir: Path | None) -> tuple
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
-<title>期末考查报告_无人车间巡检自组网安全与降级控制原型系统</title>
+<title>阶段实验2及课程考查报告</title>
 <style>
   @page {{
     size: A4 portrait;
@@ -730,13 +730,13 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Build Final Course Assessment Report PDF")
     parser.add_argument(
         "--out-pdf",
-        default=str(WS_ROOT / "期末考查报告_无人车间巡检自组网安全与降级控制原型系统.pdf"),
+        default=str(WS_ROOT / "阶段实验2及课程考查报告.pdf"),
     )
-    parser.add_argument("--sig-dir", default="", help="Optional dir with zhan.*, yu.*, li.* signatures")
+    parser.add_argument("--sig-dir", default="", help="Optional dir with 甲.*, 乙.*, 丙.* signatures")
     parser.add_argument(
         "--require-signatures",
         action="store_true",
-        help="Fail build unless zhan.*, yu.*, and li.* signature images are all present in --sig-dir",
+        help="Fail build unless 甲.*, 乙.*, and 丙.* signature images are all present in --sig-dir",
     )
     args = parser.parse_args()
 
@@ -752,7 +752,7 @@ def main() -> None:
 
     sig_dir = Path(args.sig_dir) if args.sig_dir else None
     if args.require_signatures:
-        missing = [p for p in ("zhan", "yu", "li") if find_signature(sig_dir, p) is None]
+        missing = [p for p in ("甲", "乙", "丙") if find_signature(sig_dir, p) is None]
         if missing:
             raise SystemExit(f"ERROR: --require-signatures set, missing signature files for: {missing}")
 

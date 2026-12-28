@@ -13,14 +13,14 @@
 │   ├── 02_概要设计说明书.md/.pdf          # 配套文档 2（v1.2，双载体架构与钩子设计）
 │   ├── 03_详细设计说明书.md/.pdf          # 配套文档 3（v1.1，字节布局、12 级验签与实测汇总）
 │   ├── 04_用户使用手册.md/.pdf            # 配套文档 4（v1.1，自检、控制台、OMNeT++ 与部署手册）
-│   ├── 詹笙平_网络层汇报稿.md/.docx/.pdf  # 第 1 棒答辩材料
-│   └── 答辩讲稿与5分钟演示清单_于彤_李昊东.md/.pdf  # 第 2、3 棒逐字稿与现场演示流程
+│   ├── 甲_网络层汇报稿.md/.docx/.pdf  # 第 1 棒答辩材料
+│   └── 答辩讲稿与5分钟演示清单_乙_丙.md/.pdf  # 第 2、3 棒逐字稿与现场演示流程
 ├── scripts/
 │   ├── build_final_report.py              # 期末考查总结报告 PDF 生成脚本（支持 macOS/Windows 与 --sig-dir / --require-signatures）
 │   ├── build_docs_pdf.py                  # 配套工程文档 A4 三线表 PDF 导出脚本（支持 macOS/Windows）
 │   ├── build_defense_ppt.py               # 12 页 10 分钟三人接力答辩 PPT 生成脚本
 │   └── defense_slides.html                # 自包含 1920×1080 答辩演示稿（Chrome CDP 双画布预检通过）
-├── deliverables/                          # 组内协作终稿整理目录（期末考查报告 PDF + 12.29 答辩 PPT/PDF，供组内审阅与嵌入签名）
+├── deliverables/                          # 公开版课程报告、答辩演示与逐页讲稿
 ├── omnetpp_secure_aodv/                   # 子系统 1：OMNeT++ 6.2.0 / INET 4.5.4 工程
 │   ├── Makefile                           # opp_makemake / INET 4.5.4 构建脚本
 │   ├── package.ned
@@ -61,7 +61,7 @@
     └── static/index.html                  # 走廊俯视轨迹、速度/高度曲线、报文抓包视窗与拓扑结果页
 ```
 
-**网络层答辩（詹笙平）**：[3 分钟逐字稿与答辩速查](docs/詹笙平_网络层汇报稿.md)　[可编辑 Word](docs/詹笙平_网络层汇报稿.docx)　[打印版 PDF](docs/詹笙平_网络层汇报稿.pdf)
+**网络层答辩（甲）**：[3 分钟逐字稿与答辩速查](docs/甲_网络层汇报稿.md)　[可编辑 Word](docs/甲_网络层汇报稿.docx)　[打印版 PDF](docs/甲_网络层汇报稿.pdf)
 
 ## 二、5 个核心验证用例与对应脚本
 
@@ -96,21 +96,21 @@ python3 demo_console/run_demo.py
 
 ### 4.1 当前进度
 
-1. **网络层安全路由（詹笙平）**：Windows 实机已完成五组仿真及 Qtenv 录屏。[实测数据与讲稿](omnetpp_secure_aodv/詹笙平_网络层实验与答辩.md) · [90 秒视频](omnetpp_secure_aodv/simulations/results/Qtenv_Case2b.mp4) · [复现](omnetpp_secure_aodv/README_OMNET.md)
+1. **网络层安全路由（甲）**：Windows 实机已完成五组仿真及 Qtenv 录屏。[实测数据与讲稿](omnetpp_secure_aodv/甲_网络层实验与答辩.md) · [90 秒视频](omnetpp_secure_aodv/simulations/results/Qtenv_Case2b.mp4) · [复现](omnetpp_secure_aodv/README_OMNET.md)
 2. **控制链路签名与飞控降级（`px4_ros2_security/` 与 `demo_console/`）**：已完成 12 级验签网桥、三级降级状态机、9 项自动化单元测试、实时 Web 演示台以及确定性真实 OS UDP 验证套件（`demo_console/results/` 含 5 组 CSV、`udp_verification_summary.json` 与 3 张 `300 dpi` 分析图；采用离散 20 Hz 一阶运动学模型，与网络层分别独立验证，非 PX4 SITL 实飞）。`px4_ros2_security/` 部署包已完成接口适配，保留待后续接入容器/平台联调。
-3. **配套文档与汇报材料**：已完成 `docs/00_接口与协议规格说明.md`、全套 4 份工程文档（`.md` + `.pdf`）、论文格式期末考查总结报告 PDF（位于上级工作区根目录，留有个人签名栏待贴图，支持 `--sig-dir <目录> --require-signatures` 强制嵌入）、12 页 10 分钟三人接力答辩 PPT（`.pptx` + `.pdf` + `defense_slides.html`）以及第 2、3 棒逐字稿与 5 分钟演示清单（`.md` + `.pdf`）。
+3. **配套文档与汇报材料**：已完成 `docs/00_接口与协议规格说明.md`、全套 4 份工程文档（`.md` + `.pdf`）、[阶段实验2及课程考查报告](deliverables/阶段实验2及课程考查报告.pdf)（公开版以甲、乙、丙标记成员，签名仅保留在本地提交版）、12 页 10 分钟三人接力答辩 PPT（`.pptx` + `.pdf` + `defense_slides.html`）以及第 2、3 棒逐字稿与 5 分钟演示清单（`.md` + `.pdf`）。
 
 ### 4.2 拟定分工（欢迎组内调整）
 
 | 成员 | 负责模块 | 对应验证用例与交付 | 现场接力顺序 |
 | :--- | :--- | :--- | :--- |
-| **詹笙平** | 网络层安全路由（OMNeT++ / INET） | 用例 1 / 2a / 2b 仿真、数据与 Qtenv 录屏，双走廊拓扑与路由攻防说明 | 第 1 棒 |
-| **于彤** | 总体架构与 MAVLink v2 签名网桥 | 跨层时序协调（`~2 s` 切路 vs `5 s` 锁存）、用例 3 签名防重放、文档统稿 | 第 2 棒 |
-| **李昊东** | 三级降级状态机与测试验收 | 用例 4 / 5 限速与锁存折返、单元测试核对、参考文献与报告格式复核 | 第 3 棒 |
+| **甲** | 网络层安全路由（OMNeT++ / INET） | 用例 1 / 2a / 2b 仿真、数据与 Qtenv 录屏，双走廊拓扑与路由攻防说明 | 第 1 棒 |
+| **乙** | 总体架构与 MAVLink v2 签名网桥 | 跨层时序协调（`~2 s` 切路 vs `5 s` 锁存）、用例 3 签名防重放、文档统稿 | 第 2 棒 |
+| **丙** | 三级降级状态机与测试验收 | 用例 4 / 5 限速与锁存折返、单元测试核对、参考文献与报告格式复核 | 第 3 棒 |
 
 ### 4.3 待组内确认项
 
 1. 拟定分工与答辩接力顺序是否需要调整。
 2. 网络层实测结果与录屏已在本地就绪，组内确认收件与答辩播放设备。
 3. 确认学校 `Ubuntu 20.04 + ROS Noetic + Prometheus PX4 + Gazebo + MAVROS` 平台当前是否可正常登录。
-4. 三位成员分别准备白纸手写个人签名照片，用于插入期末报告 PDF 作者栏。
+4. 个人签名仅用于本地课程提交版，请勿将签名图片或含签名的文件提交到公开仓库。
